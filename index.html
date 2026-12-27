@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Mapa do projeto</title>
+<meta name="description" content="Um plugin do Claude que desenha o seu app ao lado da conversa: as telas, o que roda por trás e o que cada pedido mudou.">
+<link rel="icon" href="data:,">
+<style>
+/* o mesmo desenho do mapa: o céu branco em cima, a linha do caminho e o chão embaixo */
+@font-face{font-family:Jakarta;src:url(mapa/fonte.ttf) format("truetype");font-weight:200 800;font-display:swap}
+*{box-sizing:border-box;margin:0}
+body{--tinta:#0a1417;--meia:#435257;--solo:#ece7d9;--lado:clamp(18px,3.6vw,46px);font:500 16px/1.5 Jakarta,system-ui,sans-serif;color:var(--tinta);background:var(--solo)}
+header,section{padding-inline:max(var(--lado),50vw - 640px)}
+header{background:#fff;padding-block:clamp(32px,6vh,64px) 28px}
+h1{font-size:clamp(32px,4.6vw,58px);line-height:1.06;letter-spacing:-.035em;font-weight:800;max-width:17ch;text-wrap:balance}
+h2{font-size:22px;letter-spacing:-.02em;line-height:1.2;margin-bottom:12px}
+header p{margin-top:16px;max-width:58ch;font-size:18px;color:var(--meia)}
+.palco{background:linear-gradient(#fff calc(100% - 70px),#f6b40e 0 calc(100% - 56px),var(--solo) 0)}
+iframe{display:block;width:100%;height:min(860px,86vh);border:3px solid var(--tinta);border-radius:18px;background:#fff}
+.nota{padding-top:14px;color:var(--meia);font-size:15px}
+a{color:inherit;text-underline-offset:3px}
+.chao{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px 72px;padding-block:52px 72px}
+ol,ul{padding-left:22px} li+li{margin-top:10px}
+code{display:block;margin-top:6px;padding:12px 14px;border-radius:10px;background:#fff;font:14px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:nowrap}
+.chao p{margin-top:16px;color:var(--meia);font-size:15px}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+@media (max-width:760px){.chao{grid-template-columns:minmax(0,1fr)} header p{font-size:17px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Veja como o seu app funciona, sem ler código</h1>
+<p>Escreva “mapeia meu projeto” na conversa com o Claude. Um mapa abre ao lado, com as telas, o que roda por trás e o que cada pedido mudou.</p>
+</header>
+<main>
+<section class="palco">
+<iframe src="mapa/" title="Mapa do app Pão da Vila"></iframe>
+</section>
+<section class="nota"><p>O plugin fez este mapa. O app, Pão da Vila, é inventado. <a href="mapa/">Abrir o mapa em tela cheia</a> ou <a href="https://github.com/wilsonferreira23/mapa-do-projeto">ver o código no GitHub</a>.</p></section>
+<section class="chao">
+<div>
+<h2>Instalar</h2>
+<ol>
+<li>No Terminal, diga ao Claude Code onde o plugin está.<code>claude plugin marketplace add wilsonferreira23/mapa-do-projeto</code></li>
+<li>Instale.<code>claude plugin install mapa@mapa-do-projeto</code></li>
+<li>Abra uma conversa nova na pasta do seu projeto e escreva “mapeia meu projeto”.</li>
+</ol>
+<p>Precisa do Claude Code atualizado, do git e do Python 3. Para as fotos das telas, também do Chrome, Chromium, Edge ou Brave. Testado só no Mac.</p>
+<p lang="en">It also works in English. Write “map my project”.</p>
+</div>
+<div>
+<h2>O que ele faz com o seu projeto</h2>
+<ul>
+<li>Lê o código e não muda nada nele.</li>
+<li>Guarda o mapa no seu computador.</li>
+<li>Não abre os arquivos <span style="white-space:nowrap">.env</span>, onde costumam ficar as senhas.</li>
+<li>Tira as fotos com pessoas e textos inventados.</li>
+</ul>
+<p>Para dar os nomes, o Claude lê um resumo do projeto, como em qualquer conversa com ele. Apps feitos em Next e apps nativos aparecem em desenho, sem foto.</p>
+</div>
+</section>
+</main>
+</body>
+</html>
