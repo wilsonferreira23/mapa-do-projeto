@@ -1,0 +1,24 @@
+{
+  "titulo": "Pão fresco pelo celular",
+  "resumo": "Para quem quer pão quente sem sair de casa: a pessoa escolhe, paga e acompanha a entrega. A padaria cuida dos pedidos em um painel.",
+  "caminho": ["Escolher o pão", "Pagar", "Receber em casa"],
+  "areas": [
+    { "nome": "Escolher o pão", "curta": "Ver e escolher o que saiu", "frase": "A vitrine da padaria, com o que saiu do forno.", "aparelho": "celular", "arquivos": ["src/pages/Cardapio.jsx", "src/pages/Produto.jsx", "src/pages/Inicio.jsx", "src/components/CartaoProduto.jsx"] },
+    { "nome": "Pagar", "curta": "Conferir e pagar", "frase": "A sacola e as formas de pagamento.", "aparelho": "celular", "arquivos": ["src/pages/Sacola.jsx", "src/pages/Pagamento.jsx", "src/hooks/useSacola.js"] },
+    { "nome": "Receber em casa", "curta": "Acompanhar a entrega", "frase": "Onde o pedido está, do forno à porta.", "aparelho": "celular", "arquivos": ["src/pages/Acompanhar.jsx"] },
+    { "nome": "Conta", "curta": "Guardar endereço e pedidos", "frase": "Endereços e pedidos anteriores.", "aparelho": "celular", "arquivos": ["src/pages/Conta.jsx"] },
+    { "nome": "Painel da padaria", "curta": "Cuidar dos pedidos do dia", "frase": "Onde a padaria vê os pedidos e muda os produtos.", "aparelho": "navegador", "arquivos": ["src/pages/painel"] }
+  ],
+  "nomes": {
+    "src/pages/Inicio.jsx": "Início", "src/pages/Cardapio.jsx": "Cardápio", "src/pages/Produto.jsx": "Detalhe do pão", "src/pages/Sacola.jsx": "Sacola", "src/pages/Pagamento.jsx": "Pagamento", "src/pages/Acompanhar.jsx": "Acompanhar pedido", "src/pages/Conta.jsx": "Sua conta", "src/pages/painel/PedidosDoDia.jsx": "Pedidos do dia", "src/pages/painel/Produtos.jsx": "Produtos",
+    "src/components/CartaoProduto.jsx": "Cartão do produto", "src/components/BotaoPrincipal.jsx": "Botão principal", "src/hooks/useSacola.js": "Contas da sacola", "src/lib/supabase.js": "Ligação com o banco", "src/lib/preco.js": "Preço em reais", "src/App.jsx": "Endereços das telas", "src/main.jsx": "Partida do app", "src/tema.css": "Cores",
+    "supabase/functions/criar-pagamento/index.ts": "Criar pagamento", "supabase/functions/confirmar-pagamento/index.ts": "Confirmar pagamento", "supabase/functions/avisar-cliente/index.ts": "Avisar o cliente",
+    "t:perfis": "Clientes", "t:enderecos": "Endereços", "t:produtos": "Produtos", "t:pedidos": "Pedidos", "t:itens_do_pedido": "Itens do pedido", "q:encerrar_fornada": "Encerrar a fornada", "c:encerrar-fornada": "Encerrar a fornada", "b:fotos-dos-produtos": "Fotos dos produtos"
+  },
+  "jornadas": [
+    { "nome": "Encomendar um pão", "passos": [
+      { "nome": "Vê o que saiu do forno", "arquivos": ["src/pages/Cardapio.jsx", "t:produtos"] }, { "nome": "Abre um pão e põe na sacola", "arquivos": ["src/pages/Produto.jsx", "t:produtos"] }, { "nome": "Confere a sacola", "arquivos": ["src/pages/Sacola.jsx"] }, { "nome": "Paga", "arquivos": ["src/pages/Pagamento.jsx", "supabase/functions/criar-pagamento/index.ts", "supabase/functions/confirmar-pagamento/index.ts", "t:pedidos", "t:itens_do_pedido"] }, { "nome": "Acompanha a entrega", "arquivos": ["src/pages/Acompanhar.jsx", "t:pedidos"] } ] },
+    { "nome": "Cuidar do dia na padaria", "passos": [ { "nome": "Vê os pedidos", "arquivos": ["src/pages/painel/PedidosDoDia.jsx", "supabase/functions/avisar-cliente/index.ts", "t:pedidos", "t:perfis"] }, { "nome": "Atualiza os produtos", "arquivos": ["src/pages/painel/Produtos.jsx", "t:produtos", "b:fotos-dos-produtos"] } ] }
+  ],
+  "servicos": { "supabase": "Guarda os dados e as contas", "stripe": "Cobra no cartão e no Pix", "resend": "Avisa por e-mail quando o pão sai" }
+}

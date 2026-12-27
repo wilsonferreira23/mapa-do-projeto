@@ -1,0 +1,7 @@
+{
+  "name": "mapa",
+  "version": "0.1.0",
+  "description": "Mapa visual do projeto ao lado da conversa: o que o app faz, do que é feito, como funciona e o que mudou. A visual map of your project next to the chat, in Portuguese or English.",
+  "author": { "name": "will" },
+  "keywords": ["mapa", "arquitetura", "visualização"]
+}

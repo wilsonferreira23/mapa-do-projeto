@@ -1,0 +1,3 @@
+:root { --primary: #f6b40e; --tinta: #21180c; --papel: #ffffff }
+.principal { background: var(--primary); color: var(--tinta) }
+.discreto { background: none; border: 1px solid #d8d2c6 }

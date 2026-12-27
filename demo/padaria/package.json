@@ -1,0 +1,1 @@
+{ "name": "pao-da-vila", "private": true, "dependencies": { "@supabase/supabase-js": "2", "react": "19", "react-router-dom": "7" }, "devDependencies": { "vite": "7" } }

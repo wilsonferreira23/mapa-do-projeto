@@ -1,0 +1,8 @@
+{
+  "name": "mapa-do-projeto",
+  "owner": { "name": "will" },
+  "metadata": { "description": "Plugins para entender, sem ler código, o projeto que você cria com IA." },
+  "plugins": [
+    { "name": "mapa", "source": "./plugins/mapa", "description": "Mapa visual do projeto ao lado da conversa." }
+  ]
+}

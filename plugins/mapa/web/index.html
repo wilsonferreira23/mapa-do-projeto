@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa do projeto</title>
+<!-- Fonte Plus Jakarta Sans, licença SIL OFL 1.1 -->
+<style>
+@font-face{font-family:Jakarta;src:url(fonte.ttf) format("truetype");font-weight:200 800;font-display:swap}
+:root{
+  color-scheme:light;
+  --marca:#2b3639; --sobre:#fff;   /* a cor vem do próprio app, e um app em preto e branco fica neutro; --sobre é o que se lê em cima dela */
+  --tinta:#0a1416; --meia:#48585b; --ceu:#fff; --alerta:#b3380c; --linha:#0a14161f;
+  --solo:color-mix(in oklab,var(--marca) 13%,#eaf0f0);
+  --tela:#fff; --peca:#eef1f2; --letra:#12191b; --apagada:#66757a;
+  --lado:clamp(18px,3.6vw,52px); --fone:min(166px,13.2vw); --altura:min(clamp(230px,calc(100vh - 514px),344px),var(--fone)*2.04 + 10px);
+}
+.escuro{--tela:#17191a;--peca:#26292b;--letra:#f3f6f6;--apagada:#9da9ab}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{background:var(--solo)}
+body{font:500 14px/1.4 Jakarta,system-ui,sans-serif;color:var(--tinta);background:var(--ceu);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;text-align:left;cursor:pointer}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:4px;border-radius:10px}
+h1,h2,h3{font-weight:700;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+h2{font-size:17px;line-height:1.2} h3{font-size:15px;line-height:1.25}
+p{color:var(--meia);text-wrap:pretty;overflow-wrap:anywhere}
+ul,ol{list-style:none;padding:0}
+
+header{display:flex;align-items:center;gap:12px 26px;padding:16px var(--lado) 0}
+.app{display:flex;align-items:center;gap:11px;font-weight:700;font-size:16px;white-space:nowrap}
+.app img,.app i{width:34px;height:34px;border-radius:9px;object-fit:contain}
+.app i{display:grid;place-content:center;font-style:normal;background:var(--marca);color:var(--sobre)}
+nav{display:flex;gap:22px;margin-left:auto;white-space:nowrap}
+nav button,#bast>button{color:var(--meia);padding:7px 0;border-bottom:3px solid transparent}
+nav button:hover,#bast>button:hover{color:var(--tinta)}
+nav button[aria-pressed=true]{color:var(--tinta);border-color:var(--marca)}
+#count,#alarm{font-weight:700;margin-left:5px} #alarm{color:var(--alerta)}
+.search{position:relative;width:clamp(130px,15vw,210px)}
+.search input{width:100%;padding:8px 13px;border:0;border-radius:11px;background:#0a14160d}
+.search input::placeholder{color:var(--meia)}
+.results{position:absolute;z-index:6;right:0;width:max(100%,300px);top:calc(100% + 8px);background:#fff;border-radius:14px;padding:6px;max-height:60vh;overflow:auto;box-shadow:0 18px 50px -12px #0a141666,0 0 0 1px var(--linha)}
+.results button{display:block;width:100%;padding:8px 10px;border-radius:9px}
+.results button:hover,.results button:focus{background:var(--solo)}
+.results small{display:block;color:var(--meia)} .results p{padding:8px 10px}
+#bast{position:relative}
+#gaveta{position:absolute;right:0;top:42px;z-index:5;width:330px;max-width:calc(100vw - 36px);max-height:72vh;overflow:auto;background:#fff;border-radius:16px;padding:12px;box-shadow:0 18px 50px -12px #0a141666,0 0 0 1px var(--linha)}
+#gaveta button{display:block;width:100%;padding:8px 10px;border-radius:10px;font-size:13px;color:var(--meia);line-height:1.35}
+#gaveta button:hover{background:var(--solo)}
+#gaveta b{display:flex;justify-content:space-between;gap:10px;color:var(--tinta);font-size:14px} #gaveta b span{font-weight:500;color:var(--meia)}
+#note{margin:14px var(--lado) 0;padding:10px 14px;border-radius:12px;background:var(--solo);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+
+#palco{flex:1;display:flex;flex-direction:column}
+.abre{display:flex;align-items:center;justify-content:space-between;gap:18px 32px;padding:18px var(--lado) 0}
+.abre h1{font-size:clamp(23px,2.75vw,36px);line-height:1.12;max-width:24em}
+.abre h1+p{margin-top:6px;font-size:15px;max-width:64ch}
+.crumbs{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px;color:var(--meia);margin-bottom:6px}
+.crumbs button:hover{color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
+.crumbs button+button::before{content:"/";margin-right:8px;display:inline-block}
+.roda{display:flex;gap:18px;flex:none;color:var(--meia);font-size:13px}
+.roda :is(button,span){display:grid;justify-items:center;gap:5px} .roda button:hover{color:var(--tinta)}
+.roda svg{height:30px;width:auto}
+.act{display:flex;flex-wrap:wrap;gap:8px;flex:none;max-width:100%}
+.act button,#note button{padding:9px 15px;border-radius:11px;box-shadow:inset 0 0 0 1.5px var(--tinta);font-weight:600}
+.act .go{background:var(--tinta);color:#fff}
+.act [aria-pressed]{box-shadow:none;color:var(--meia);padding:9px 10px} .act [aria-pressed=true]{color:var(--tinta);background:var(--solo)}
+.act button:disabled{opacity:.35;cursor:default}
+/* o tour: o texto fica no lugar do título e para no alto enquanto o desenho rola */
+.guia{position:sticky;top:0;z-index:4;align-items:flex-start;min-height:138px;padding-block:24px 14px;background:var(--ceu);box-shadow:0 1px var(--linha)} .guia div>p{max-width:84ch;margin-top:6px;font-size:15px}
+.guia .act{align-items:center} .guia .act span{color:var(--meia);margin-right:6px} .guia .act .quieto{box-shadow:none;color:var(--meia)}
+.abre>div:first-child{margin-right:auto}
+#cena:not(:has(.passo:not(.fraco)))+#embaixo #fios{opacity:.36} #tambem:not(:has(button:not(.fraco))) h3{opacity:.36}
+#voz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#tour{font:inherit;letter-spacing:inherit;border:0;background:none;padding:0 .15em 0 0;margin-left:-4px;max-width:100%;cursor:pointer}
+
+/* em cima do chão: o que a pessoa vê */
+#cena{padding:22px var(--lado) 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 clamp(24px,3vw,48px);align-items:start}
+#cena.solta{padding-bottom:34px}
+#passos{align-self:end;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 clamp(10px,1.6vw,24px)}
+#passos.poucas{grid-auto-columns:minmax(0,220px)}
+.passo{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;gap:4px;justify-items:center;text-align:center;transition:opacity .2s}
+.passo .diz{align-self:start;min-height:64px}
+.passo h2{font-size:clamp(14px,1.25vw,17px)}
+.passo p{overflow-wrap:normal;font-size:13px;line-height:1.35;margin-top:4px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.janela{height:var(--altura);width:100%;clip-path:inset(-20px -40px 0);display:grid;justify-items:center;align-content:start;padding-top:10px;container-type:size}
+.fone,.nave{background:var(--tela);border:5px solid var(--tinta);overflow:hidden;box-shadow:0 10px 26px -10px #0a141680;transition:transform .28s cubic-bezier(.2,.8,.3,1);container-type:inline-size}
+.fone{--w:min(var(--fone),100cqw);width:var(--w);aspect-ratio:414/900;margin-top:max(0px,100cqh - var(--w)*2.04);border-radius:calc(var(--fone)*.155)} /* um aparelho menor que a janela ainda pisa no chão */
+.janela:has(.nave){height:auto;aspect-ratio:4/3;max-height:var(--altura)}
+.nave .des{background:var(--tela)}
+.nave{background:var(--tinta);width:100%;height:100cqh;border-radius:12px 12px 0 0;border-bottom:0}
+.nave::before{content:"";display:block;height:15px;background:var(--tinta)}
+.fone img,.nave img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.peca{align-self:end;margin-top:calc(100cqh - 118px)} .peca svg{height:78px;width:auto}
+.passo.vivo :is(.fone,.nave){transform:translateY(-8px)}
+.focado .passo:not(.vivo){opacity:.36}
+#tambem{width:clamp(180px,17vw,228px);display:grid;grid-template-columns:minmax(0,1fr);gap:15px}
+#tambem button{display:block;font-size:13px;line-height:1.35;color:var(--meia);transition:opacity .2s}
+#tambem span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#tambem b{display:block;font-size:14px;color:var(--tinta);font-weight:700}
+:is(#tambem,.linhas,.base) button:hover :is(b,u),#ficha button:hover b{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--marca);text-underline-offset:4px}
+u{text-decoration:none}
+
+/* listas e fichas */
+.linhas{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px 34px}
+.linhas button{display:block;font-size:13px;line-height:1.38;color:var(--meia)} .linhas .maisum{grid-column:1/-1;margin-top:0;color:var(--tinta)}
+.linhas b{display:block;font-size:15px;color:var(--tinta);overflow-wrap:anywhere}
+.linhas span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.tudo{grid-column:1/-1} .tudo>*+*{margin-top:26px}
+.pecas{flex:1;background:var(--solo);padding:4px var(--lado) 30px} #embaixo:has(+.pecas:not([hidden])){flex:none} .pecas summary,#ficha summary{cursor:pointer;font-weight:700;font-size:15px} .pecas .linhas{margin-top:16px}
+.maisum{justify-self:start;font-weight:600;text-decoration:underline;text-underline-offset:4px;margin-top:14px}
+#ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:26px 40px;padding-bottom:34px;align-content:start}
+#ficha h3{margin-bottom:8px} #ficha .linhas{grid-template-columns:1fr;gap:9px} #ficha .linhas b{font-size:14px}
+#cena.tela{grid-template-columns:auto minmax(0,1fr);--fone:190px;--altura:398px} #cena.tela>.janela{width:200px;align-self:end} #cena.tela.larga>.janela{width:min(46vw,460px)}
+.can{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 10px}.can dt{font-weight:700}.can dd{color:var(--meia)}
+.parts{font-size:13px;line-height:1.7;color:var(--meia);margin-top:8px;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+.path{font-size:12.5px;overflow-wrap:anywhere;white-space:pre-line}
+.warn{color:var(--alerta)}
+.mini{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px 18px;margin-bottom:14px} .mini>button{width:min-content;text-align:center;font-size:13px;line-height:1.3} .mini b{display:block;margin-top:7px;min-width:96px} .mini .maisum{align-self:center;width:auto}
+.inteira{grid-column:1/-1}
+/* um pedido: o que a pessoa disse, e as telas antes e depois */
+.abre h1.fala{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:clamp(21px,2.3vw,30px)}
+.pares{display:flex;flex-wrap:wrap;gap:26px 44px} .par h2{margin-bottom:10px} .par button:hover h2{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--marca);text-underline-offset:4px}
+.par button>span{display:flex;gap:18px} .par i{font-style:normal;display:grid;gap:7px;font-size:13px;color:var(--meia)} .par i+i{color:var(--tinta);font-weight:700}
+.par .janela{--fone:150px;--altura:338px;width:156px} .par .fone{margin-top:0} /* a foto inteira: o que mudou pode estar no pé */ .par .janela:has(.nave){width:min(330px,40vw);max-height:none;aspect-ratio:auto;container-type:normal} .par .nave{height:auto;border-bottom:5px solid var(--tinta);border-radius:12px} .par .nave img{height:auto}
+.tudo h3{margin-bottom:9px} .perigo .linhas{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))} .perigo span{-webkit-line-clamp:none;color:var(--alerta)}
+#tambem b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.dito{max-width:70ch;white-space:pre-line;margin-top:8px} details.fala summary{cursor:pointer;font-weight:700;font-size:15px}
+.vizinhas{display:grid;gap:10px} .vizinhas>button:not(.maisum){display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;font-size:13px;color:var(--meia);line-height:1.35} .vizinhas b{display:block;font-size:14px;color:var(--tinta)}
+.vizinhas .janela{--fone:44px;width:46px;height:58px;padding-top:0;clip-path:none} .vizinhas .janela:has(.nave){width:74px;height:56px} .vizinhas :is(.fone,.nave){border-width:2px;box-shadow:none} .vizinhas .fone{border-radius:9px;margin-top:0;aspect-ratio:auto;height:58px} .vizinhas .nave{border-radius:7px;border-bottom:2px solid var(--tinta)} .vizinhas .nave::before{height:5px}
+.grupos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px 34px} .grupos details[open]{grid-column:1/-1;padding-bottom:12px} .grupos summary{overflow-wrap:anywhere;cursor:pointer;list-style:none;font-size:13px;color:var(--meia);line-height:1.4} .grupos summary::-webkit-details-marker{display:none}
+.grupos summary b{display:block;font-size:15px;color:var(--tinta)} .grupos summary span::after{content:": "} .grupos [open] summary small,.grupos [open] summary span::after{display:none} .grupos small{font-size:inherit} .grupos .linhas{margin-top:14px} .grupos summary:hover b{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--marca);text-underline-offset:4px} .mini .janela{--fone:92px;width:96px;height:150px} .mini .janela:has(.nave){width:150px;height:112px}
+
+/* desenho de uma tela, com os textos que o código dela declara */
+.des{--u:1cqw;height:100%;padding:calc(var(--u)*13) calc(var(--u)*7) 0;display:flex;flex-direction:column;gap:calc(var(--u)*3.4);color:var(--letra);font-size:calc(var(--u)*6.6);line-height:1.25;text-align:left;font-weight:600}
+.nave .des{--u:.5cqw;padding-top:calc(var(--u)*7)} .nave .des>*{max-width:150cqw}
+.des i{font-style:normal;display:flex;align-items:center;flex:none;overflow:hidden;white-space:nowrap}
+.des .campo{height:calc(var(--u)*17);padding:0 calc(var(--u)*5);border-radius:calc(var(--u)*4);background:var(--peca);color:var(--apagada);font-weight:500;font-size:calc(var(--u)*6);display:block;line-height:calc(var(--u)*17);text-overflow:ellipsis}
+.des :is(.botao,.principal){height:calc(var(--u)*17);padding:0 calc(var(--u)*4);border-radius:calc(var(--u)*9);display:block;text-align:center;line-height:calc(var(--u)*17);text-overflow:ellipsis;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--letra) 30%,transparent)}
+.nave .des :is(.botao,.principal){align-self:flex-start;min-width:calc(var(--u)*50)}
+.des .principal{background:var(--marca);color:var(--sobre);box-shadow:none}
+.neutro .des .principal{background:var(--letra);color:var(--tela)}
+.des .topo{height:calc(var(--u)*16);font-size:calc(var(--u)*8);justify-content:center;border-bottom:1px solid color-mix(in srgb,var(--letra) 14%,transparent);margin:0 calc(var(--u)*-7)}
+.des .titulo{font-size:calc(var(--u)*9);letter-spacing:-.02em;white-space:normal;margin-top:calc(var(--u)*2)}
+.des .abas{gap:calc(var(--u)*5);color:var(--apagada);font-size:calc(var(--u)*6)} .des .abas b{color:var(--letra);border-bottom:2px solid var(--marca)}
+.des .rotulo{margin-top:calc(var(--u)*1)}
+.des .texto{color:var(--apagada);font-weight:500;font-size:calc(var(--u)*6);white-space:normal}
+.des .marcar{color:var(--apagada);font-size:calc(var(--u)*5.6);font-weight:500}
+.des .marcar::before{content:"";width:calc(var(--u)*6);height:calc(var(--u)*6);border-radius:calc(var(--u)*1.6);box-shadow:inset 0 0 0 1px currentColor;margin-right:calc(var(--u)*3);flex:none}
+.des :is(.imagem,.video,.grafico,.cartao,.mapa){height:calc(var(--u)*44);border-radius:calc(var(--u)*5);background:var(--peca);justify-content:center;color:var(--apagada)}
+.des .cartao{height:calc(var(--u)*30)}
+.des .imagem svg,.des .video svg,.des .mapa svg,.des .grafico svg{height:45%;width:auto}
+.des .lista{display:grid;gap:calc(var(--u)*3)}
+.des .lista s{display:block;height:calc(var(--u)*15);border-radius:calc(var(--u)*4);background:var(--peca)}
+.des .vazio{height:calc(var(--u)*4.4);width:62%;border-radius:calc(var(--u)*2);background:color-mix(in srgb,var(--letra) 16%,transparent)}
+.des .nav{margin:auto calc(var(--u)*-7) 0;height:calc(var(--u)*20);background:var(--peca);justify-content:space-evenly} .des .nav s{width:calc(var(--u)*8);height:calc(var(--u)*8);border-radius:50%;background:color-mix(in srgb,var(--letra) 22%,transparent)}
+
+/* o chão: o caminho principal; embaixo dele, o que sustenta o app */
+#embaixo{position:relative;background:var(--solo);flex:1;padding:56px var(--lado) 26px;display:flex;flex-wrap:wrap;gap:26px clamp(24px,3vw,44px);align-content:flex-start}
+#embaixo.seco{padding-top:30px}
+#fios{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.base{position:relative;flex:1 1 210px;display:grid;grid-template-columns:50px minmax(0,1fr);gap:0 16px;align-content:start;transition:opacity .2s}
+.base>svg{width:50px;height:54px}
+.base h2+p{font-size:13px}
+.base ul{margin-top:10px;display:grid;gap:3px;font-size:14px}
+.base li{line-height:1.32;transition:opacity .2s} .base li button{display:block;overflow-wrap:anywhere}
+.base li span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13px;color:var(--meia)}
+.base .mais{font-size:13px;margin-top:8px;display:flex;flex-wrap:wrap;gap:3px 12px;color:var(--meia)} .mais button{text-decoration:underline;text-underline-offset:3px}
+.fraco{opacity:.36}
+.base.larga{flex:2.9 1 520px}
+.base.larga ul{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:9px 20px}
+.base.conta ul{gap:9px}
+#toast{position:fixed;z-index:9;left:50%;bottom:22px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:12px;width:max-content;max-width:calc(100vw - 32px)}
+.manual{width:100%;min-height:96px;margin-top:12px;border:1.5px solid var(--tinta);border-radius:12px;padding:10px;font:inherit}
+#wait{flex:1;display:grid;place-content:center;padding:24px;color:var(--meia)}
+
+@media(max-width:1020px){
+  header{flex-wrap:wrap} nav{order:3;width:100%;margin:0} .search{margin-left:auto;flex:0 1 260px}
+  #cena:not(.tela){grid-template-columns:minmax(0,1fr)}
+  #tambem{grid-row:1;width:auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;padding:0 0 20px} #tambem h3{font-size:14px;color:var(--meia);font-weight:600} #tambem button{font-size:0}
+  .abre{flex-wrap:wrap} .guia{min-height:184px;align-content:space-between} .guia .act{width:100%} .guia .act span{margin-right:auto}
+}
+@media(max-width:700px){
+  header{padding-top:12px} .app span{display:none} .app :is(img,i){width:30px;height:30px} .search{flex:1;margin:0}
+  .abre{padding-top:14px} .guia{min-height:206px;padding-top:14px} .abre>div:first-child{width:100%} .roda{gap:14px} .roda :is(button,span){display:flex;align-items:center;gap:6px} .roda svg{height:19px}
+  #cena{padding-top:14px} #cena:not(.tela){display:flex;flex-direction:column;align-items:stretch}
+  #passos,#passos.poucas{align-self:stretch;grid-auto-flow:row;grid-auto-columns:auto;gap:0}
+  .passo{grid-template-columns:minmax(0,1fr) 124px;grid-template-rows:auto;justify-items:start;text-align:left;gap:14px;padding-left:40px;align-items:center;width:100%}
+  .solta .passo{padding-left:0}
+  .passo .diz{align-self:center;min-height:0} .passo h2{font-size:16px}
+  .passo .janela{--fone:112px;width:124px;height:84px;padding-top:8px} .passo .fone{border-width:4px;border-radius:18px;box-shadow:none} .passo .nave{border-width:4px;border-bottom:0;box-shadow:none} .passo .peca{margin-top:10px} .passo .peca svg{height:56px}
+  #tambem{gap:6px 18px;padding:16px 0 18px;order:2} #tambem h3{width:100%}
+  #cena.tela{grid-template-columns:minmax(0,1fr)} #cena.tela>.janela{--fone:170px;height:320px;width:calc(100% + 2*var(--lado));margin:0 calc(-1*var(--lado)) 24px;border-bottom:14px solid var(--solo)} #cena.tela.larga>.janela{width:calc(100% + 2*var(--lado));padding-inline:var(--lado);height:270px}
+  .linhas{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px 22px}
+  #embaixo{padding-top:24px} .base,.base.larga{flex:1 1 100%} .base ul,.base.larga ul{grid-template-columns:1fr 1fr;gap:5px 16px}
+}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes traca{from{stroke-dashoffset:1}} .abrindo #trilho{animation:traca 1.1s cubic-bezier(.5,0,.2,1)}
+  @keyframes sobe{from{transform:translateY(60px);opacity:0}} .abrindo :is(.fone,.nave){animation:sobe .6s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--n)*.12s)}
+  @keyframes mexeu{0%,100%{box-shadow:0 0 0 0 transparent}30%{box-shadow:0 0 0 9px var(--marca)}} .mexeu :is(.fone,.nave){animation:mexeu 1.2s 3} 
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="abrindo">
+<header>
+  <button class="app" id="casa" type="button"></button>
+  <nav aria-label="O que ver">
+    <button type="button" data-mode="mapa" aria-pressed="true">Mapa</button><button type="button" data-mode="fluxo" aria-pressed="false">Como funciona</button><button type="button" data-mode="mudou" aria-pressed="false">O que mudou<span id="count"></span></button><button type="button" data-mode="alertas" aria-pressed="false" hidden>Alertas<span id="alarm"></span></button>
+  </nav>
+  <div class="search"><input id="q" type="search" placeholder="Buscar" aria-label="Buscar no mapa" autocomplete="off"><div class="results" id="results" hidden></div></div>
+  <div id="bast"><button type="button" aria-expanded="false" aria-controls="gaveta">Bastidores</button><div id="gaveta" hidden></div></div>
+</header>
+<div id="note" hidden></div>
+<div id="wait" role="status">Lendo o projeto</div>
+<div id="voz" role="status"></div>
+<main id="palco" hidden>
+  <section class="abre" id="abre"></section>
+  <section id="cena"></section>
+  <section id="embaixo"></section>
+  <section class="pecas" id="pecas" hidden></section>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>
+const $ = id => document.getElementById(id), t = s => String(s ?? '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt() + ';')
+// ---------- idioma ----------
+let en = false // a página é escrita em português; em inglês, cada texto dela é trocado pelo de EN, no fim do script
+const _ = (s, ...x) => (en && EN[s] || s).replace(/\{(\d)\}/g, (all, k) => x[k])
+const keep = (k, v) => { try { return v ? localStorage.setItem(k, v) : localStorage.getItem(k) } catch {} }
+function speak(lang) { // o idioma chega com o mapa e fica guardado, para o próximo "Lendo o projeto" já sair nele
+  en = lang === 'en'; document.documentElement.lang = en ? 'en' : 'pt-BR'; document.title = _('Mapa do projeto')
+  document.querySelectorAll('[data-mode],#bast>button,#wait').forEach(x => x.firstChild.data = _(x.dataset.pt ??= x.firstChild.data))
+  document.querySelector('nav').ariaLabel = _('O que ver'); $('q').placeholder = _('Buscar'); $('q').ariaLabel = _('Buscar no mapa')
+}
+const day = (d, how) => d.toLocaleDateString(en ? 'en' : 'pt-BR', how), join = list => new Intl.ListFormat(en ? 'en' : 'pt-BR').format(list)
+
+let M = null, etag = '', node = new Map(), uses = new Map(), usedBy = new Map(), blocks = []
+let heard = null // o pedido que a pessoa escolheu ver; sem escolha, o mais novo; -1 mostra tudo por período
+let guide = -1, done = null // o passo do tour, -1 fora dele; e se ele já foi visto neste projeto
+let mode = 'mapa', sel = null, peek = null, via = null, tour = 0, step = 0, win = 86400, wide = new Map()
+let goes = new Map(), comes = new Map(), turn = new Map() // de cada tela: para onde os botões levam, de onde se chega, e a vez dela no uso
+const CAP = 12 // nenhuma lista mostra mais que isto de uma vez
+const BANDS = { quem: 'Onde roda', app: 'O app', servidor: 'Servidor', dados: 'Banco de dados', fora: 'Serviços de fora', entrega: 'Bastidores' }
+const plural = (n, a, b) => `${n} ${_(n === 1 ? a : b)}`
+const KIND = { tela: ['tela', 'telas'], tabela: ['tabela', 'tabelas'], pasta: ['pasta de arquivos', 'pastas de arquivos'], regra: ['regra no banco', 'regras no banco'], agenda: ['tarefa agendada', 'tarefas agendadas'], servidor: ['função', 'funções'] }
+
+// ---------- modelo ----------
+const human = s => {
+  let x = s.replace(/^use(?=[A-Z-])/, '').replace(/\.(d|test|spec)$/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[-_]+/g, ' ').trim()
+  x = x.split(' ').map(w => /^[A-Z]{2,}$/.test(w) ? w : w.toLowerCase()).join(' ')
+  return x ? x[0].toUpperCase() + x.slice(1) : s
+}
+function load(m) {
+  const before = new Map([...node].map(([id, n]) => [id, n.mexido || 0])), first = !M, moved = new Set()
+  speak(m.idioma); keep('idioma', en ? 'en' : 'pt'); done ??= keep('tour:' + m.pasta)
+  M = m; node = new Map(); uses = new Map(); usedBy = new Map(); blocks = m.blocos
+  for (const b of blocks) {
+    b.block = b; node.set(b.id, b)
+    for (const i of b.itens) {
+      i.raw = i.bruto || i.nome; i.block = b; node.set(i.id, i)
+      if (!i.bruto) i.nome = human(i.tipo === 'agenda' && i.nome.toLowerCase().startsWith(m.nome.toLowerCase() + '-') ? i.nome.slice(m.nome.length + 1) : i.nome) // "loja-uptime" dentro do loja é só "uptime"
+      if (i.tipo === 'pasta' && i.publica != null) i.frase ||= _(i.publica ? 'Qualquer pessoa com o link vê' : 'Só vê quem tem permissão')
+      if (!first && (i.mexido || 0) > (before.get(i.id) || 0)) moved.add(b.id)
+    }
+  }
+  const add = (map, a, b) => { if (!map.has(a)) map.set(a, new Set()); map.get(a).add(b) }
+  for (const [a, b] of m.ligacoes) { add(uses, a, b); add(usedBy, b, a) }
+  if (sel && !node.has(sel)) sel = null
+  via = via && node.get(via.id) || null
+  const jumps = new Map(), seen = blocks.flatMap(b => b.itens.filter(i => i.tipo === 'tela')); goes = new Map(); comes = new Map(); turn = new Map()
+  for (const [a, b] of m.idas) add(jumps, a, b)
+  for (const s of seen) for (const x of inside(s)) for (const y of jumps.get(x.id) || []) if (y !== s.id) { add(goes, s.id, y); add(comes, y, s.id) }
+  for (const j of m.jornadas) for (const p of j.passos) for (const i of p.itens) if (node.get(i).tipo === 'tela') turn.set(i, turn.get(i) ?? turn.size)
+  for (const [i] of turn) for (const y of goes.get(i) || []) if (!turn.has(y)) turn.set(y, turn.size) // um Map visita também o que entra durante a volta
+  document.title = _('{0}, mapa do projeto', m.nome)
+  paintBrand()
+  $('wait').hidden = true; $('palco').hidden = false; $('note').hidden = m.nomeado
+  if (!m.nomeado) $('note').replaceChildren(_('As áreas estão com nome de pasta. O Claude pode dar nomes que dizem o que o app faz.'), btn(_('Copiar pedido'), () => copy(_('Dê nomes às áreas do mapa deste projeto.'))))
+  const loose = alerts().length, safe = btn('', () => { drawer(false); setMode('alertas') }); safe.innerHTML = `<b>${_('Segurança')}<span>${loose || ''}</span></b>${_(loose ? 'Pontos para conferir' : 'Nada aberto no código nem nas migrações')}`
+  $('gaveta').replaceChildren(...(done ? [again()] : []), safe, ...band('entrega').map(b => { const x = btn('', () => pick(b.id)); x.innerHTML = `<b>${t(b.nome)}<span>${b.itens.length || ''}</span></b>${t(b.frase)}`; return x }))
+  draw(); if (first) setTimeout(() => document.body.classList.remove('abrindo'), 1600)
+  for (const id of moved) { const p = document.querySelector(`.passo[data-id="${CSS.escape(id)}"]`); if (p) { p.classList.add('mexeu'); setTimeout(() => p.classList.remove('mexeu'), 4000) } }
+}
+const file = p => 'arquivo/' + encodeURIComponent(p), picture = s => s.foto ? 'foto/' + s.foto.nome : s.imagem ? file(s.imagem) : ''
+function paintBrand() {
+  const c = M.cor && M.cor.match(/\w\w/g).map(h => parseInt(h, 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), root = document.documentElement
+  if (c) { root.style.setProperty('--marca', M.cor); root.style.setProperty('--sobre', .2126 * c[0] + .7152 * c[1] + .0722 * c[2] > .3 ? '#0a1416' : '#fff') }
+  root.classList.toggle('escuro', !!M.escuro); root.classList.toggle('neutro', !c)
+  $('casa').innerHTML = (M.icone ? `<img alt="" src="${file(M.icone)}">` : `<i aria-hidden="true">${t(M.nome[0].toUpperCase())}</i>`) + `<span>${t(M.nome)}</span>`
+  $('casa').setAttribute('aria-label', _('{0}, ver o app inteiro', M.nome))
+}
+const band = f => blocks.filter(b => b.faixa === f)
+const asked = () => heard === -1 ? null : M.pedidos.find(p => p.id === heard) || M.pedidos[0]
+const recent = () => { const from = Date.now() / 1000 - win; return blocks.flatMap(b => b.itens.filter(i => i.mexido > from)) }
+const changed = () => asked() ? asked().itens.map(i => node.get(i)) : recent()
+const alerts = () => blocks.flatMap(b => b.itens.filter(i => i.alertas))
+// Quem usa direto uma parte que mudou: é onde um efeito colateral aparece primeiro.
+function affected(list) {
+  const ids = new Set(list.map(i => i.id)), out = new Map()
+  for (const i of list) for (const u of usedBy.get(i.id) || []) if (!ids.has(u) && !(i.tipo === 'tela' && node.get(u).tipo === 'codigo')) out.set(u, node.get(u)) // quem só abre a tela não sente a mudança dela
+  return [...out.values()]
+}
+const known = n => n.arquivos?.some(a => a.includes('/_shared/')) ? -1 : n.itens || n.bruto ? 1 : 0 // nome dado pelo Claude vem antes de nome cru; código comum, por último
+// Uma tela e as peças da mesma área que ela chama, para achar o que ela usa por meio delas.
+function inside(n) { const out = new Set([n]); for (const x of out) for (const u of uses.get(x.id) || []) { const i = node.get(u); if (i.block === n.block && i.tipo !== 'tela' && !i.itens) out.add(i) } return [...out] }
+// O que um conjunto de peças usa embaixo do chão, incluindo o que o servidor chamado por elas usa.
+function reach(items) {
+  const out = { servidor: new Map(), dados: new Map(), fora: new Map() }, own = new Set(items.map(i => i.id))
+  const see = (id, deep) => { for (const u of uses.get(id) || []) { const n = node.get(u), f = n.block.faixa; if (own.has(u) || !out[f]) continue; out[f].set(u, (out[f].get(u) || 0) + 1); if (deep && f === 'servidor') see(u, false) } }
+  for (const i of items) see(i.id, true)
+  for (const f in out) out[f] = [...out[f]].map(([id, n]) => [node.get(id), n]).sort((a, b) => known(b[0]) - known(a[0]) || b[1] - a[1]).map(x => x[0])
+  return out
+}
+const main = list => { // o que mais áreas do app usam vem primeiro
+  const rank = n => new Set([...(usedBy.get(n.id) || [])].map(u => node.get(u).block).filter(b => b.faixa === 'app')).size
+  return list.map(n => [rank(n), n]).sort((a, b) => known(b[1]) - known(a[1]) || b[0] - a[0]).map(x => x[1])
+}
+const screens = b => b.itens.filter(i => i.tipo === 'tela').sort((x, y) => (turn.get(x.id) ?? 1e4) - (turn.get(y.id) ?? 1e4)) // na ordem de uso; sem ela, na do Claude
+function face(b) { // a tela que representa a área: com foto, do caminho principal e com o que mostrar
+  const path = new Set((M.jornadas[0]?.passos || []).flatMap(p => p.itens)), rank = i => (picture(i) ? 4 : 0) + (path.has(i.id) ? 2 : 0) + (i.ui.filter(u => u[1]).length > 2 ? 3 : 0)
+  return screens(b).sort((x, y) => rank(y) - rank(x))[0]
+}
+function onScreens(n) { // as telas que chegam até esta parte, da mais direta à mais distante; numa área ou serviço, na ordem de uso
+  const seen = new Set([n.id]), out = []
+  for (const id of seen) { const x = node.get(id); if (x.tipo === 'tela' && x !== n) out.push(x); else for (const u of usedBy.get(id) || []) seen.add(u) }
+  return n.itens ? out.sort((a, b) => (turn.get(a.id) ?? 1e4) - (turn.get(b.id) ?? 1e4)) : out
+}
+
+// ---------- desenhos, em uma grade de 50 ----------
+const pen = 'fill="none" stroke="var(--tinta)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"'
+const ART = {
+  servidor: `<svg viewBox="0 0 50 54" aria-hidden="true"><g ${pen}>${[3, 20, 37].map((y, i) => `<rect x="3" y="${y}" width="44" height="14" rx="4" fill="${i ? '#fff' : 'var(--marca)'}"/><path ${i ? '' : 'stroke="var(--sobre)"'} d="M11 ${y + 7}h.1M18 ${y + 7}h.1M28 ${y + 7}h11"/>`).join('')}</g></svg>`,
+  dados: `<svg viewBox="0 0 50 54" aria-hidden="true"><g ${pen}><path d="M4 11v32c0 4.400 9.400 8 21 8s21-3.600 21-8V11" fill="#fff"/><path d="M4 22c0 4.400 9.400 8 21 8s21-3.600 21-8M4 33c0 4.400 9.400 8 21 8s21-3.600 21-8"/><ellipse cx="25" cy="11" rx="21" ry="8" fill="var(--marca)"/></g></svg>`,
+  fora: `<svg viewBox="0 0 50 54" aria-hidden="true"><g ${pen}><path d="M16 3v11M34 3v11"/><path d="M8 14h34v8a17 15 0 0 1-34 0z" fill="var(--marca)"/><path d="M25 37v14"/></g></svg>`,
+  app: `<svg viewBox="0 0 50 54" aria-hidden="true"><g ${pen}><rect x="11" y="3" width="28" height="48" rx="6" fill="#fff"/><path d="M11 40h28" /><rect x="17" y="12" width="16" height="10" rx="2" fill="var(--marca)"/><path d="M17 29h16M25 46h.1"/></g></svg>`,
+  entrega: `<svg viewBox="0 0 50 54" aria-hidden="true"><g ${pen}><rect x="5" y="13" width="40" height="34" rx="4" fill="#fff"/><path d="M5 24h40M19 24v7h12v-7"/><path d="M5 13h40v11H5z" fill="var(--marca)"/></g></svg>`,
+  iPhone: `<svg viewBox="0 0 20 34" aria-hidden="true"><g ${pen}><rect x="2" y="2" width="16" height="30" rx="4.500"/><path d="M8 6h4"/></g></svg>`,
+  Android: `<svg viewBox="0 0 20 34" aria-hidden="true"><g ${pen}><rect x="2" y="2" width="16" height="30" rx="2.500"/><path d="M10 6h.1"/></g></svg>`,
+  Navegador: `<svg viewBox="0 0 42 34" aria-hidden="true"><g ${pen}><rect x="2" y="4" width="38" height="28" rx="4"/><path d="M2 12h38M8 8h.1M13 8h.1"/></g></svg>`
+}
+ART.quem = ART.app
+const thin = 'fill="none" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round" stroke-linecap="round"'
+const PIC = { imagem: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5', video: 'M3 5h18v14H3zM10 9l5 3-5 3z', mapa: 'M12 21s6-6 6-11a6 6 0 0 0-12 0c0 5 6 11 6 11zM12 10h.1', grafico: 'M4 4v16h16M8 16v-4M12 16V8M16 16v-6' }
+const LOOSE = new Set(['titulo', 'texto', 'rotulo', 'topo', 'marcar'])
+const sketch = s => (s.ui || []).map(([k, l]) => k === 'lista' ? '<i class="lista"><s></s><s></s><s></s></i>' : k === 'nav' ? '<i class="nav"><s></s><s></s><s></s><s></s></i>'
+  : k === 'abas' ? `<i class="abas">${l.split(' | ').map((x, n) => n ? `<span>${t(x)}</span>` : `<b>${t(x)}</b>`).join('')}</i>` : PIC[k] ? `<i class="${k}"><svg viewBox="0 0 24 24"><path ${thin} d="${PIC[k]}"/></svg></i>` : !l && LOOSE.has(k) ? '<i class="vazio"></i>' : `<i class="${t(k)}">${t(l)}</i>`).join('') || `<i class="titulo">${t(s.nome)}</i><i class="vazio"></i><i class="cartao"></i><i class="vazio"></i>`
+const device = (s, n = 0) => `<div class="janela"><div class="${s.block.aparelho === 'navegador' ? 'nave' : 'fone'}" style="--n:${n}">${picture(s) ? `<img alt="" src="${picture(s)}">` : `<div class="des">${sketch(s)}</div>`}</div></div>`
+
+// ---------- pedaços de tela ----------
+const el = (tag, cls, html = '') => { const x = document.createElement(tag); if (cls) x.className = cls; x.innerHTML = html; return x }
+const btn = (txt, fn, cls) => { const b = el('button', cls, t(txt)); b.type = 'button'; b.onclick = fn; return b }
+const open = (n, cls, html) => { const b = btn('', () => pick(n.id), cls); b.dataset.id = n.id; b.innerHTML = html; return b }
+const line = (n, text = n.frase) => open(n, '', `<b>${t(n.nome)}</b>${text ? `<span>${t(text)}</span>` : ''}`)
+function feed(box, list, make, cap = CAP) { // mostra até cap, e o resto de 12 em 12
+  let at = 0
+  const more = btn('', () => put(CAP), 'maisum'), put = k => { more.before(...list.slice(at, at += k).map(make)); const left = list.length - at; more.hidden = left <= 0; more.textContent = _('Mostrar mais {0}', left > CAP ? _('{0} de {1}', CAP, left) : left) }
+  box.append(more); put(cap); return box
+}
+const lines = (list, text, cap) => [feed(el('div', 'linhas'), list, n => line(n, text ? text(n) : n.frase), cap)]
+const minis = (list, cap = 5) => feed(el('div', 'mini'), list, (s, k) => open(s, '', `${device(s, k)}<b>${t(s.nome)}</b>`), cap)
+const beside = list => feed(el('div', 'vizinhas'), list.sort((a, b) => (turn.get(a.id) ?? 1e4) - (turn.get(b.id) ?? 1e4)), s => open(s, '', `${device(s)}<span><b>${t(s.nome)}</b>${t(s.block.nome)}</span>`), 4)
+function shelf(n, b) { // em que prateleira de uma lista comprida esta parte fica
+  if (['entrega', 'quem'].includes(b.faixa)) return n.arquivos[0]?.split('/').slice(0, -1).slice(0, 2).join('/') || _('Na raiz do projeto')
+  const on = onScreens(n), by = new Map()
+  if (b.itens.some(i => i.tipo === 'tela')) { const own = on.filter(x => x.block === b); return own.length > 1 ? _('Em várias telas') : own[0]?.nome || _('Outras peças') }
+  for (const x of on) by.set(x.block, (by.get(x.block) || 0) + 1)
+  return [...by].sort((x, y) => y[1] - x[1])[0]?.[0].nome || _('Fora das telas')
+}
+function shelves(list, b) { // uma lista comprida vira grupos: a área ou a tela que mais usa cada parte
+  if (list.length <= CAP) return lines(main(list))
+  const by = new Map(); for (const n of main(list)) { const k = shelf(n, b); by.set(k, [...(by.get(k) || []), n]) }
+  const rows = [...by].sort((x, y) => y[1].length - x[1].length); if (rows.length > CAP) rows.push([_('Outros'), rows.splice(CAP - 1).flatMap(r => r[1])])
+  if (rows.length === 1) return lines(rows[0][1])
+  const box = el('div', 'grupos'), kinds = new Set(list.map(n => n.tipo)), word = (kinds.size === 1 && KIND[list[0].tipo]) || (b.faixa === 'app' ? ['peça', 'peças'] : ['arquivo', 'arquivos'])
+  box.append(...rows.map(([name, l]) => { const d = el('details', '', `<summary><b>${t(name)}</b><span>${plural(l.length, ...word)}</span><small>${t(l.slice(0, 3).map(n => n.nome).join(', '))}</small></summary>`); d.name = 'grupo'; d.append(...lines(l)); return d }))
+  return [box]
+}
+const titled = (name, ...kids) => { const d = el('div'); d.append(el('h3', '', _(name)), ...kids); return d }
+const para = (txt, cls) => el('p', cls, t(txt))
+function fold(name, list) { const d = el('details', '', `<summary>${_(name)}</summary>`), u = el('ul', 'parts'); u.append(...list.map(x => el('li', '', t(x)))); d.append(u); return d }
+
+async function copy(txt) {
+  let ok = true
+  try { await navigator.clipboard.writeText(txt) } catch {
+    const a = el('textarea'); a.value = txt; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove()
+  }
+  $('toast').textContent = _(ok ? 'Pedido copiado. Cole na conversa com o Claude.' : 'Copie o texto do pedido abaixo do título.')
+  $('toast').hidden = false; clearTimeout(copy.t); copy.t = setTimeout(() => $('toast').hidden = true, 3500)
+  if (!ok) { const a = el('textarea', 'manual'); a.value = txt; $('abre').after(a); a.select() }
+}
+const where = n => n.itens ? _('a área "{0}"', n.nome) : _('a parte "{0}", da área "{1}" ({2})', n.nome, n.block.nome, n.arquivos.length ? n.arquivos.slice(0, 3).join(', ') : _('{0}, no banco de dados', n.raw))
+function ask(n) {
+  const d = el('div', 'act')
+  d.append(
+    btn(_('Pedir mudança'), () => copy(_('Quero mudar {0}, no projeto {1}. Antes de mexer, diga em linguagem simples o que mais pode ser afetado. O que eu quero: ', where(n), M.nome)), 'go'),
+    btn(_('Pedir explicação'), () => copy(_('Explique em linguagem simples, sem mostrar código, {0}, no projeto {1}: o que faz para quem usa, do que depende e o que acontece se falhar.', where(n), M.nome))),
+    btn(_('Avisar problema'), () => copy(_('Tem algo errado com {0}, no projeto {1}. Encontre a causa, corrija e confira as partes ligadas a ela. O que está acontecendo: ', where(n), M.nome))))
+  return d
+}
+function head(title, text, ...right) {
+  const d = el('div'), n = sel && node.get(sel)
+  if (mode === 'mapa' && n) { const c = el('div', 'crumbs'); c.append(btn(M.nome, () => pick(null)), ...(n.itens ? [] : via ? [via.block, via] : [n.block]).map(x => btn(x.nome, () => pick(x.id)))); d.append(c) }
+  d.append(el('h1', '', t(title))); if (text) d.append(para(text))
+  $('abre').replaceChildren(d, ...right)
+}
+
+// Quem pode fazer o quê em uma tabela ou pasta, como as migrações deixam: vale a regra mais aberta de cada ação.
+function access(n) {
+  if (n.tipo === 'tabela' && n.protegida == null) return []
+  const name = 'Quem pode mexer'
+  if (n.incerta) return [titled(name, para(_('Uma migração muda este acesso com um comando que o mapa não consegue ler. Confira no painel do banco.'), 'warn'))]
+  if (!n.regras.length && !n.partes.length && n.publica == null) return [titled(name, para(_('As migrações não mostram.')))]
+  const out = []
+  if (n.protegida === false && n.alertas) out.push(para(_('Qualquer pessoa.'))); else if (n.protegida === false) out.push(para(_('As migrações não ligam a proteção desta tabela.') + (n.regras.length ? _(' Sem ela, as regras de acesso não valem.') : ''), 'warn'))
+  else {
+    const WHO = ['Qualquer pessoa, mesmo sem conta', 'Qualquer pessoa, mesmo sem conta, quando a regra permite', 'Quem entrou na conta', 'Quem entrou na conta, quando a regra permite', 'Só o servidor']
+    out.push(el('dl', 'can', [['select', 'Ver'], ['insert', 'Criar'], ['update', 'Mudar'], ['delete', 'Apagar']].map(([verb, say]) => {
+      const level = Math.min(4, ...n.regras.filter(r => r[0] === verb || r[0] === 'all').map(([, who, cond]) => who === 'servidor' ? 4 : (who === 'todos' ? 0 : 2) + (cond ? 1 : 0)))
+      return `<dt>${_(say)}</dt><dd>${_(verb === 'select' && n.publica ? 'Qualquer pessoa com o link' : WHO[level])}</dd>`
+    }).join('')))
+  }
+  out.push(para(_('É o que as migrações do projeto dizem. O banco no ar não foi conferido.')))
+  if (n.regras.length) out.push(fold('Nomes das regras', [...new Set(n.regras.map(r => r[3]))]))
+  return [titled(name, ...out)]
+}
+const MOMENT = { insert: 'criar', update: 'mudar', delete: 'apagar' }
+function fires(n) {
+  if (!n.gatilhos?.length) return []
+  const by = new Map(); for (const [verbs, fn] of n.gatilhos) by.set(fn, new Set([...(by.get(fn) || []), ...verbs]))
+  const box = el('div', 'linhas')
+  for (const [fn, v] of by) { const at = _('ao {0}', Object.keys(MOMENT).filter(k => v.has(k)).map(k => _(MOMENT[k])).join(_(' ou '))), r = node.get('q:' + fn); box.append(r ? line(r, at) : para(`${human(fn)}, ${at}`)) }
+  return [titled('Dispara sozinho', box)]
+}
+
+// ---------- embaixo do chão ----------
+const GROUND = [['servidor', 'Servidor', 'Faz o que não pode ficar no aparelho'], ['dados', 'Banco de dados', 'Guarda o que as pessoas criam'], ['fora', 'Serviços de fora', 'Empresas que o app contrata para fazer uma parte']]
+function group(key, name, text, list, { cap = 5, links = [], say, faint, dim } = {}) {
+  const out = key === 'fora', shown = list.slice(0, (out ? CAP : cap) + (wide.get(key + name) || 0)), rest = list.length - shown.length
+  const d = el('div', `base${out ? ' larga' : ''}${faint ? ' fraco' : ''}${say ? ' conta' : ''}`, ART[key]), body = el('div', '', `<h2>${t(name)}</h2><p>${t(text)}</p>`), ul = el('ul'), more = el('div', 'mais')
+  for (const n of shown) { const li = el('li', dim && !dim.has(n.id) ? 'fraco' : ''); li.append(open(n, '', out && n.frase && !n.frase.endsWith(n.id.split('x:h:')[1]) ? `<u>${t(n.frase)}</u><span>${t(n.nome)}</span>` : `<u>${t(n.nome)}</u>${(say || out) && n.frase ? `<span>${t(n.frase)}</span>` : ''}`)); ul.append(li) }
+  if (shown.length) body.append(ul)
+  const kinds = links.map(b => b.itens[0].tipo)
+  if (links.length) more.append(...links.map((b, i) => btn(kinds.indexOf(kinds[i]) === kinds.lastIndexOf(kinds[i]) ? plural(b.itens.length, ...(KIND[kinds[i]] || ['item', 'itens'])) : `${b.nome}, ${b.itens.length}`, () => pick(b.id))))
+  else if (rest > 0) more.append(btn(_('e mais {0}', rest), () => { wide.set(key + name, (wide.get(key + name) || 0) + CAP); ground() }))
+  if (more.childNodes.length) body.append(more)
+  d.append(body); d.dataset.key = key; return d
+}
+function ground() {
+  const g = $('embaixo'), n = sel && node.get(sel), put = (...x) => g.replaceChildren(document.createElementNS('http://www.w3.org/2000/svg', 'svg'), ...x)
+  const usage = (r, empty) => { const l = GROUND.filter(([k]) => r[k].length).map(([k, name, text]) => group(k, _(name), _(text), r[k])); return l.length ? l : [para(_(empty))] }
+  const users = list => { const by = k => main(list.filter(x => k.includes(x.block.faixa))), l = [['app', 'Quem usa no app', by(['app'])], ['servidor', 'Quem usa no servidor', by(['servidor'])], ['entrega', 'Quem usa nos bastidores', by(['entrega', 'quem', 'dados', 'fora'])]].filter(x => x[2].length); return l.length ? l.map(([k, name, l]) => group(k, _(name), '', l, { cap: 10 })) : [para(_('Não encontrei quem use.'))] }
+  if (mode === 'fluxo') {
+    const p = M.jornadas[tour]?.passos[step]; if (!p) return put()
+    const own = p.itens.map(i => node.get(i)), r = reach(own), pickBand = f => own.filter(i => i.block.faixa === f)
+    put(...[['app', 'No app', '', pickBand('app')], ['servidor', 'No servidor', '', pickBand('servidor')], ['dados', 'No banco de dados', '', pickBand('dados')], ['fora', 'Serviços de fora', '', r.fora]].filter(x => x[3].length).map(([k, name, text, l]) => group(k, _(name), text, l, { say: true, cap: 8 })))
+  } else if (mode === 'mudou') {
+    const a = affected(changed()); put(...(a.length ? [...new Set(a.map(i => i.block))].slice(0, 8).map(b => group(b.faixa === 'fora' ? 'entrega' : b.faixa, b.nome, _('Pode ser afetado'), a.filter(i => i.block === b))) : [para(changed().length ? _('Nenhuma outra parte usa direto o que mudou.') : '')]))
+  } else if (mode === 'alertas') put(para(_('O mapa procura tabelas sem proteção, regras abertas demais e chaves secretas no código. O banco no ar não foi conferido.')))
+  else if (!n) {
+    const r = peek && reach(node.get(peek).itens)
+    put(...GROUND.map(([k, ...x]) => {
+      const [name, text] = x.map(s => _(s)), own = band(k), every = k === 'fora' ? own : own.flatMap(b => b.itens); if (!every.length) return null
+      if (k === 'fora') return group(k, name, text, every, { faint: r && !r.fora.length, dim: r && new Set(r.fora.map(x => x.id)) })
+      return r ? group(k, name, r[k].length ? text : _('Esta parte não usa'), r[k], { faint: !r[k].length }) : group(k, name, text, main(every).filter((x, i, l) => l.findIndex(y => y.nome === x.nome) === i), { links: own.filter(b => b.itens.length) })
+    }).filter(Boolean))
+  } else if (n.itens) {
+    const from = new Set([n, ...n.itens].flatMap(i => [...(usedBy.get(i.id) || [])]))
+    put(...(n.faixa === 'app' ? usage(reach(n.itens), 'Esta área não usa servidor, banco nem serviço de fora.') : n.faixa === 'servidor' ? usage(reach(n.itens), 'Não usa banco nem serviço de fora.') : ['entrega', 'quem'].includes(n.faixa) && n.itens.length ? [] : users([...from].map(i => node.get(i)).filter(i => i.block !== n))))
+  } else if (['app', 'servidor'].includes(n.block.faixa)) put(...usage(reach(n.tipo === 'tela' ? inside(n) : [n]), 'Esta parte não usa servidor, banco nem serviço de fora.'))
+  else put(...users([...(usedBy.get(n.id) || [])].map(i => node.get(i))))
+  g.firstChild.id = 'fios'; g.firstChild.setAttribute('aria-hidden', 'true'); trail(); if (guide >= 0) tell()
+}
+function trail() { // o caminho principal, e os fios da etapa em foco até o que ela usa
+  const svg = $('fios'), path = (mode === 'mapa' && !sel && M.caminho.length > 0) || (mode === 'fluxo' && M.jornadas.length > 0)
+  $('embaixo').classList.toggle('seco', !path); if (!svg) return
+  if (!path) return svg.replaceChildren()
+  const o = $('embaixo').getBoundingClientRect(), low = matchMedia('(max-width:700px)').matches, stops = [...document.querySelectorAll('#passos .passo')]
+  const dots = stops.map(p => { const r = p.getBoundingClientRect(); return low ? [r.left - o.left + 14, r.top + r.height / 2 - o.top] : [r.left + r.width / 2 - o.left, 0] }), k = stops.findIndex(p => p.classList.contains('vivo'))
+  const [fx, fy] = dots.at(-1), tip = (x, y) => low ? `M${x - 5} ${y - 3}l5 5 5-5` : `M${x - 3} ${y - 5}l5 5-5 5`, mark = pen.replace('--tinta', '--sobre')
+  let h = `<path id="trilho" pathLength="1" stroke-dasharray="1" d="M${low ? dots[0].join(' ') : '-8 0'}L${fx} ${fy}" fill="none" stroke="var(--marca)" stroke-width="14" stroke-linecap="round"/>`
+  dots.slice(1).forEach(([x, y], i) => { h += `<path d="${tip((x + dots[i][0]) / 2, (y + dots[i][1]) / 2)}" ${mark}/>` })
+  if (k >= 0 && !low) for (const b of document.querySelectorAll('.base:not(.fraco)')) {
+    const r = b.firstChild.getBoundingClientRect(), x = dots[k][0], y = 30, tx = r.left + r.width / 2 - o.left, ty = r.top - o.top - 7; if (ty > 90) continue // um bloco que desceu de linha fica sem fio
+    const d = Math.sign(tx - x), c = Math.min(12, Math.abs(tx - x) / 2)
+    h += `<path d="M${x} 0V${y - c}q0 ${c} ${d * c} ${c}H${tx - d * c}q${d * c} 0 ${d * c} ${c}V${ty}M${tx - 5} ${ty - 5}l5 5 5-5" ${pen}/>`
+  }
+  dots.forEach(([x, y], i) => { h += `<circle cx="${x}" cy="${y}" r="${i === k ? 11 : 9}" fill="${i === k ? 'var(--tinta)' : '#fff'}" stroke="var(--tinta)" stroke-width="3"/>` })
+  svg.innerHTML = h
+}
+
+// ---------- em cima do chão ----------
+function stop(n, name, text, body, k) {
+  const b = el('button', 'passo', `<div class="diz"><h2>${t(name)}</h2><p>${t(text)}</p></div>${body}`); b.type = 'button'; b.dataset.id = n?.id || k; return b
+}
+function also(name, list) {
+  const a = el('aside'); a.id = 'tambem'; a.append(el('h3', '', _(name)), ...list); return a
+}
+function draw() {
+  const n = sel && node.get(sel), scene = $('cena'), row = el('div'); row.id = 'passos'
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode))
+  $('count').textContent = (M.pedidos[0]?.itens || recent()).length || ''
+  $('alarm').textContent = alerts().length; document.querySelector('[data-mode=alertas]').hidden = !alerts().length && mode !== 'alertas'
+  scene.className = ''; $('pecas').hidden = true; $('abre').classList.toggle('guia', guide >= 0); document.querySelectorAll('body>.manual,main>.manual').forEach(x => x.remove())
+  if (mode === 'fluxo') drawFlow(scene, row)
+  else if (mode === 'mudou') (asked() ? drawAsked : drawChanged)(scene)
+  else if (mode === 'alertas') drawAlerts(scene)
+  else if (!n) drawHome(scene, row)
+  else if (!n.itens) drawPart(scene, n)
+  else drawBlock(scene, row, n)
+  ground()
+}
+function drawHome(scene, row) {
+  const places = el('div', 'roda'), go = el('div', 'act'), apps = band('app'), path = M.caminho.map(id => node.get(id)), rest = apps.filter(b => !path.includes(b)).sort((a, b) => screens(b).length - screens(a).length)
+  for (const b of band('quem')) places.append(open(b, '', `${ART[b.id === 'p:android' ? 'Android' : b.id === 'p:ios' ? 'iPhone' : 'Navegador']}${t(b.id === 'p:android' ? 'Android' : b.id === 'p:ios' ? 'iPhone' : b.nome)}`))
+  if (!places.childNodes.length && apps.some(b => b.aparelho === 'celular')) { // app de celular sem pasta própria de plataforma: a linguagem diz onde roda, e o resto roda nos dois
+    const has = x => blocks.some(b => b.faixa === 'app' && b.itens.some(i => i.arquivos.some(a => x.test(a)))), kt = has(/\.(kt|java)$/), ios = has(/\.swift$/)
+    for (const p of [ios || !kt ? 'iPhone' : '', kt || !ios ? 'Android' : ''].filter(Boolean)) places.append(el('span', '', ART[p] + p))
+  }
+  if (!done && beats().length > 1) go.append(btn(_('Conhecer em 1 minuto'), () => visit(0)))
+  if (guide < 0) head(M.titulo || (M.resumo.length < 110 && M.resumo) || M.nome, M.titulo || M.resumo.length < 110 ? '' : M.resumo, places, ...(go.firstChild ? [go] : []))
+  if (!path.length) { scene.className = 'solta'; const d = el('div', 'tudo'); d.append(...lines(apps.length ? apps : blocks)); return scene.replaceChildren(d) }
+  row.append(...path.map((b, k) => {
+    const s = face(b), p = stop(b, b.nome, b.curta || b.frase, device(s || { nome: b.nome, block: b }, k), k)
+    p.onclick = () => pick(b.id); p.onpointerenter = p.onfocus = () => look(b.id); p.onpointerleave = p.onblur = () => look(null); return p
+  }))
+  scene.replaceChildren(row, ...(rest.length ? [also('Também faz parte', rest.map(b => line(b, b.curta || b.frase)))] : []))
+}
+function look(id) {
+  if (mode !== 'mapa' || sel || guide >= 0) return
+  peek = id; $('passos').classList.toggle('focado', !!id); document.querySelectorAll('.passo').forEach(p => p.classList.toggle('vivo', p.dataset.id === id)); ground()
+}
+function drawBlock(scene, row, b) {
+  head(b.nome, b.frase, ask(b))
+  const seen = screens(b), rest = b.itens.filter(i => i.tipo !== 'tela')
+  if (!seen.length) { const on = b.itens.length ? [] : onScreens(b), d = el('div', 'tudo'); scene.className = 'solta'; d.append(...(b.itens.length ? shelves(b.itens, b) : on.length ? [titled('Telas que usam', minis(on))] : [])); return scene.replaceChildren(d) }
+  row.className = seen.length < 4 ? 'poucas' : ''; scene.className = matchMedia('(max-width:700px)').matches ? 'solta' : ''
+  row.append(...seen.slice(0, 5).map((s, k) => { const p = stop(s, s.nome, s.frase, device(s, k), k); p.onclick = () => pick(s.id); return p }))
+  scene.replaceChildren(row, ...(seen.length > 5 ? [feed(also('Outras telas', []), seen.slice(5), s => line(s, ''), CAP - 5)] : []))
+  if (rest.length) {
+    const d = el('details', '', `<summary>${plural(rest.length, 'peça por dentro', 'peças por dentro')}</summary>`), bare = b.itens.some(i => i.testes) ? null : para(_('Nenhum teste confere esta área.'), 'warn')
+    d.append(...shelves(rest, b)); $('pecas').replaceChildren(...(bare ? [bare] : []), d); $('pecas').hidden = false
+  }
+}
+function drawPart(scene, n) {
+  head(n.nome, n.frase, ask(n))
+  if (n.alertas) $('abre').firstChild.append(...n.alertas.map(a => para(a, 'warn')))
+  const code = ['tela', 'codigo', 'servidor'].includes(n.tipo), info = el('div'), seen = n.tipo === 'tela', web = n.block.aparelho === 'navegador'; info.id = 'ficha'
+  const near = [...(uses.get(n.id) || [])].map(i => node.get(i)).filter(i => !['dados', 'fora'].includes(i.block.faixa) && (i.block.faixa !== 'servidor' || n.block.faixa !== 'app')), from = [...(usedBy.get(n.id) || [])].map(i => node.get(i))
+  if (n.regras) info.append(...access(n), ...fires(n))
+  const on = seen ? [] : onScreens(n), next = [goes, comes].map(x => [...(x.get(n.id) || [])].map(i => node.get(i)))
+  if (on.length) { const d = titled('Telas que usam', minis(on)); d.className = 'inteira'; info.prepend(d) }
+  if (next[1].length) info.append(titled('A pessoa chega de', beside(next[1])))
+  if (next[0].length) info.append(titled('Daqui vai para', beside(next[0])))
+  const parts = from.filter(i => !on.includes(i))
+  if (parts.length && code && !next[1].length) info.append(titled('Quem usa', ...lines(parts, i => i.block.nome, 6)))
+  if (near.length && n.tipo !== 'tabela') info.append(titled(n.tipo === 'agenda' ? 'Aciona' : seen ? 'Feita com' : 'Usa', ...lines(near, i => i.block.nome, 6)))
+  const more = el('div')
+  if (code) more.append(para(n.testes ? plural(n.testes, 'teste confere esta parte.', 'testes conferem esta parte.') : _('Nenhum teste confere esta parte.'), n.testes ? '' : 'warn'))
+  if (n.tipo === 'agenda' && !near.length) more.append(para(_('Roda um comando direto no banco.')))
+  if (seen) more.append(n.foto ? para(_(n.foto.exemplo ? 'Foto tirada em {0}, com dados de exemplo.' : 'Foto tirada em {0}.', day(new Date(n.foto.dia + 'T12:00'), en ? { dateStyle: 'medium' } : {})) + (n.foto.mudou ? _(' O código desta tela mudou depois dela.') : ''), n.foto.mudou ? 'warn' : '') : para(_(n.imagem ? 'Imagem guardada no projeto. A tela pode ter mudado depois dela.' : 'Desenho aproximado, montado com o que o código desta tela declara.')))
+  if (n.arquivos.length) more.append(para(n.arquivos.join('\n'), 'path'))
+  if (n.partes.length) more.append(fold(n.tipo === 'tabela' ? 'Campos' : 'Funções no código', n.partes.map(p => p[0])))
+  if (more.childNodes.length) { more.style.cssText = 'display:grid;gap:10px;align-content:start'; info.append(more) }
+  scene.className = seen ? 'tela' + (web ? ' larga' : '') : 'solta'; info.style.gridColumn = seen ? '' : '1/-1'; scene.replaceChildren(...(seen ? [el('div', '', device(n)).firstChild] : []), info)
+}
+function drawFlow(scene, row) {
+  const j = M.jornadas[tour]
+  if (!j) { scene.replaceChildren(); return head(_('Como funciona'), _('Este projeto ainda não tem caminhos descritos.'), (d => { d.append(btn(_('Copiar pedido'), () => copy(_('Descreva no mapa os principais caminhos de quem usa este projeto.')), 'go')); return d })(el('div', 'act'))) }
+  const choose = el('select'), act = el('div', 'act'), prev = btn(_('Anterior'), () => walk(step - 1)), next = btn(_('Próximo passo'), () => walk(step + 1), 'go')
+  choose.id = 'tour'; choose.setAttribute('aria-label', _('Caminho')); M.jornadas.forEach((x, k) => choose.append(new Option(x.nome, k, false, k === tour))); choose.onchange = () => { tour = +choose.value; step = 0; draw() }
+  prev.disabled = !step; next.disabled = step === j.passos.length - 1; act.append(prev, next)
+  head(j.nome, '', act); if (M.jornadas.length > 1) $('abre').querySelector('h1').replaceChildren(choose)
+  row.className = 'focado'
+  row.append(...j.passos.map((p, k) => {
+    const own = p.itens.map(i => node.get(i)), s = own.find(i => i.tipo === 'tela'), f = own.map(i => i.block.faixa).find(f => f !== 'app') || 'app'
+    const b = stop(null, p.nome, s ? s.nome : own[0]?.nome || '', s ? device(s, k) : `<div class="janela"><div class="peca">${ART[f]}</div></div>`, 'passo ' + k)
+    if (k === step) { b.classList.add('vivo'); b.setAttribute('aria-current', 'step') } b.onclick = () => walk(k); return b
+  }))
+  scene.replaceChildren(row)
+}
+function walk(k) { step = Math.max(0, Math.min(k, M.jornadas[tour].passos.length - 1)); draw(); document.querySelector('.passo.vivo')?.scrollIntoView({ block: 'nearest' }) }
+const ago = at => { const m = Math.max(0, Date.now() / 1000 - at) / 60, d = new Date(at * 1000), days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at * 1000).setHours(0, 0, 0, 0)) / 864e5)
+  return m < 1 ? _('Agora há pouco') : m < 60 ? _('Há {0} min', Math.floor(m)) : days < 1 ? _('Há {0} h', Math.floor(m / 60)) : days < 2 ? _('Ontem') : day(d, { day: 'numeric', month: 'long' }) }
+const when = p => p.fim ? ago(p.fim) : _('Claude está trabalhando nisto')
+const unmark = x => x.replace(/```[\s\S]*?(```|$)/g, '').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^\s*(#+|[-*>|]|\d+\.)\s+/gm, '').replace(/\*\*|__|`/g, '').replace(/\n{2,}/g, '\n').trim()
+const naked = c => { const code = c.filter(i => ['tela', 'codigo', 'servidor'].includes(i.tipo)), n = code.filter(i => !i.testes).length; return !n ? '' : n === code.length ? _('Nenhum teste confere esta mudança.') : plural(n, 'parte não tem teste que confira.', 'partes não têm teste que confira.') }
+const verify = c => btn(_('Pedir conferência'), () => copy(_('No projeto {0}, mudaram agora: {1}. Explique em linguagem simples o que mudou para quem usa. Depois rode o app ou os testes e confira se continuam funcionando estas partes: {2}.', M.nome, c.slice(0, 25).map(i => i.nome + (i.arquivos[0] ? ` (${i.arquivos[0]})` : '')).join('; '), affected(c).slice(0, 15).map(i => i.nome).join(', ') || _('as próprias partes que mudaram'))), 'go')
+function told(all, c, twice = [], fresh = new Set()) { // o que mudou: telas, riscos, peças e, numa linha só, os bastidores
+  const danger = c.filter(i => i.alertas), left = c.filter(i => !twice.includes(i) && !danger.includes(i)).sort((x, y) => (y.mexido || 0) - (x.mexido || 0))
+  const [seen, more, back] = [i => i.tipo === 'tela', i => i.tipo !== 'tela' && i.block.faixa !== 'entrega', i => i.block.faixa === 'entrega'].map(f => left.filter(f))
+  if (seen.length) all.append(titled(twice.length ? 'Outras telas' : 'Telas', minis(seen)))
+  if (danger.length) all.append(risky(danger))
+  if (more.length) all.append(titled(all.childNodes.length ? 'O que mais mudou' : 'O que mudou', ...lines(more, i => fresh.has(i.id) ? _('Novo, em {0}', i.block.nome) : i.block.nome)))
+  if (back.length) all.append(para(_('Nos bastidores: {0}.', back.slice(0, 5).map(i => i.nome).join(', ') + (back.length > 5 ? ' ' + _('e mais {0}', back.length - 5) : ''))))
+}
+function drawChanged(scene) {
+  const c = changed(), act = el('div', 'act'), all = el('div', 'tudo')
+  for (const [say, n] of [['Última hora', 3600], ['24 horas', 86400], ['7 dias', 604800]]) { const b = btn(_(say), () => { win = n; draw() }); b.setAttribute('aria-pressed', win === n); act.append(b) }
+  if (c.length) act.append(verify(c))
+  head(c.length ? plural(c.length, 'parte mudou', 'partes mudaram') : _('Nada mudou neste período'), naked(c), act)
+  told(all, c); spread(scene, all)
+}
+const spread = (scene, all) => { const side = others(); scene.className = side.length ? '' : 'solta'; if (side.length) all.style.cssText = 'grid-column:auto;padding-bottom:34px'; scene.replaceChildren(all, ...side) }
+function others() { // os outros pedidos, e tudo o que mudou por período
+  if (!M.pedidos.length) return []
+  const now = asked(), go = id => () => { heard = id; wide.clear(); draw(); scrollTo(0, 0) }, row = (id, name, text) => { const b = btn('', go(id)); b.innerHTML = `<b>${t(name)}</b><span>${t(text)}</span>`; return b }
+  const rest = [...M.pedidos.filter(p => p !== now).map(p => [p.id, p.texto || _('Pedido sem texto'), `${ago(p.inicio)}, ${plural(p.itens.length, 'parte', 'partes')}`]), ...(now ? [[-1, _('Tudo por período'), _('Inclui o que mudou fora dos pedidos')]] : [])]
+  return [feed(also(now ? 'Outros pedidos' : 'Pedidos', []), rest, x => row(...x), 7)]
+}
+function maker(s) { // o pedido que deixou a tela como está na foto: o mais novo que mexeu nela ou no que ela usa
+  const near = new Set([s.id]), then = M.pedidos.filter(p => p.inicio <= s.foto.quando); for (let k = 0; k < 2; k++) for (const x of [...near]) for (const u of uses.get(x) || []) near.add(u)
+  return then.find(p => p.itens.some(i => near.has(i))) || then[0]
+}
+function drawAsked(scene) {
+  const p = asked(), c = changed(), act = el('div', 'act'), all = el('div', 'tudo'), kinds = [['tela', 'tela', 'telas'], ['tabela', 'tabela', 'tabelas'], ['servidor', 'função do servidor', 'funções do servidor']]
+  const twice = blocks.flatMap(b => b.itens).filter(s => s.foto?.antes && maker(s) === p), count = kinds.map(([k, a, b]) => [c.filter(i => i.tipo === k).length, a, b]).filter(x => x[0]).map(x => plural(...x))
+  const other = c.length - c.filter(i => kinds.some(k => k[0] === i.tipo)).length; if (other) count.push(plural(other, count.length ? 'outra parte' : 'parte', count.length ? 'outras partes' : 'partes'))
+  if (c.length) act.append(verify(c))
+  if (p.fim) act.append(btn(_('Pedir para desfazer'), () => copy(_('No projeto {0}, desfaça só o que foi feito neste pedido: "{1}". Partes que mudaram: {2}. Antes de desfazer, diga em linguagem simples o que volta a ser como era e se algo feito depois depende disso.', M.nome, p.texto, [...c.slice(0, 25).map(i => i.arquivos[0] || i.nome), ...p.saiu].join('; ')))))
+  head(`“${p.texto || _('Pedido sem texto')}”`, `${when(p)}.${count.length ? ' ' + _('Mudou {0}.', join(count)) : ''} ${naked(c)}`, act)
+  const h = $('abre').querySelector('h1'); h.className = 'fala'; h.title = p.texto
+  if (twice.length) { const d = el('div', 'pares'); d.append(...twice.slice(0, 4).map(s => { const x = el('div', 'par'); x.append(open(s, '', `<h2>${t(s.nome)}</h2><span><i>${device({ ...s, foto: s.foto.antes })}${_('Antes')}</i><i>${device(s)}${_('Depois')}</i></span>`)); return x })); all.append(d) }
+  told(all, c, twice, new Set(p.novos))
+  if (p.saiu.length) all.append(titled('Saiu do projeto', para(p.saiu.slice(0, CAP).join(', ') + (p.saiu.length > CAP ? ' ' + _('e mais {0}', p.saiu.length - CAP) : ''))))
+  const reply = unmark(p.resposta); if (reply) { const d = el('details', 'fala', `<summary>${_('O que o Claude respondeu')}</summary>`); d.append(para(reply, 'dito')); d.open = !twice.length; all.append(d) }
+  spread(scene, all)
+}
+const risky = list => { const d = titled('Confira a segurança', ...lines(list, i => i.alertas.join(' '))); d.className = 'perigo'; return d }
+function drawAlerts(scene) {
+  const list = alerts(), act = el('div', 'act'), all = el('div', 'tudo')
+  if (list.length) act.append(btn(_('Pedir correção'), () => copy(_('No projeto {0}, confira estes pontos de segurança e corrija os que forem reais, sem quebrar o que as pessoas já usam: {1} Antes de mexer, explique cada um em linguagem simples.', M.nome, list.slice(0, 25).map(i => `${i.nome} (${i.arquivos[0] || i.raw}): ${i.alertas.join(' ')}`).join(' | '))), 'go'))
+  head(list.length ? plural(list.length, 'ponto de segurança para conferir', 'pontos de segurança para conferir') : _('Nada aberto no código nem nas migrações'), '', act)
+  if (list.length) { const d = risky(list); d.firstChild.remove(); all.append(d) } scene.className = 'solta'; scene.replaceChildren(all)
+}
+
+// ---------- tour de um minuto ----------
+const soft = s => s.replace(/^\p{Lu}(?=\p{Ll}*(\s|$))/u, c => c.toLowerCase()) // no meio da frase; "IA" e "WhatsApp" ficam como são
+const acts = l => l.length > 1 ? l.slice(0, -1).join(', ') + _(', e ') + l.at(-1) : l[0] // "ver números e custos, e entrar no painel": a vírgula separa o que já tem "e" dentro
+const few = (list, cap = 3, glue = join) => { const l = [...new Set(list)]; return glue(l.length > cap ? [...l.slice(0, cap), _('mais {0}', l.length - cap)] : l) }
+const does = (list, verbs, names, cap) => list.every(b => b.curta) ? _(verbs, few(list.map(b => soft(b.curta)), cap, acts)) : _(names, few(list.map(b => b.nome), cap))
+function beats() { // cada passo: título, texto, o que ele acende no desenho e, se houver, o alerta; só entra o que este projeto tem
+  const path = M.caminho.map(id => node.get(id)), apps = band('app'), rest = (apps.length ? apps : blocks).filter(b => !path.includes(b) && !/^a:(Base compartilhada|Outras partes)$/.test(b.id)), out = []
+  const [serv, data] = ['servidor', 'dados'].map(f => main(band(f).flatMap(b => b.itens)).map(n => soft(n.nome))), firms = main(band('fora')), risks = alerts(), p = M.pedidos[0]
+  const rank = i => i.tipo === 'tela' ? 0 : i.block.faixa === 'entrega' ? 2 : 1, fresh = (p ? p.itens.map(i => node.get(i)) : recent()).sort((a, b) => rank(a) - rank(b) || (b.mexido || 0) - (a.mexido || 0)), said = p?.texto || _('Pedido sem texto')
+  if (M.titulo || M.resumo) out.push([M.titulo || M.nome, M.resumo])
+  if (path.length) out.push([_('O caminho principal'), does(path, 'Dá para {0}.', 'Passa por {0}.', 6), M.caminho])
+  if (rest.length) out.push([_(path.length ? 'O que mais faz parte' : 'As partes do projeto'), does(rest, path.length ? 'Também dá para {0}.' : 'Dá para {0}.', 'Tem {0}.', 5), rest.map(b => b.id)])
+  if (serv.length || data.length) out.push([_('O que roda por trás'), [serv.length && _('O servidor faz o que não pode ficar no aparelho: {0}.', few(serv)), data.length && _('O banco de dados guarda o que as pessoas criam: {0}.', few(data))].filter(Boolean).join(' '), ['servidor', 'dados']])
+  if (firms.length) out.push([_('De quem o app depende'), [...firms.slice(0, 3).map(b => !b.frase ? b.nome + '.' : b.frase.replace(/\.$/, '') + (b.frase.includes(b.nome.split(' ').at(-1)) ? '.' : ` (${b.nome}).`)), firms.length > 3 && _('E mais {0}.', plural(firms.length - 3, 'serviço', 'serviços'))].filter(Boolean).join(' '), ['fora']])
+  if (fresh.length || risks.length) out.push([_(fresh.length ? 'O que mudou por último' : 'Confira a segurança'), fresh.length && `${p ? `${when(p)}: “${said.length > 90 ? said.slice(0, 90).replace(/\s+\S*$/, '') + '…' : said}”` : ago(Math.max(...fresh.map(i => i.mexido)))}. ${_('Mudou {0}.', few(fresh.map(i => i.nome)))}`,
+    [...fresh, ...risks].flatMap(i => [i.block.id, i.block.faixa]), risks.length && `${plural(risks.length, 'ponto de segurança para conferir', 'pontos de segurança para conferir')}: ${few(risks.map(i => i.nome))}.`])
+  return out
+}
+function tell(focus) { // escreve o passo no lugar do título e acende no desenho a parte de que ele fala; devolve essa parte
+  const all = beats(), k = guide = Math.min(guide, all.length - 1), [title, text, on, risk] = all[k], last = k === all.length - 1, act = el('div', 'act'), at = document.activeElement, held = $('abre').contains(at)
+  const quit = btn(_('Sair'), () => visit(-1), 'quieto'), prev = btn(_('Voltar'), () => visit(k - 1)), next = btn(_(last ? 'Concluir' : 'Próximo'), () => visit(last ? -1 : k + 1), 'go')
+  prev.disabled = !k; quit.style.visibility = last ? 'hidden' : ''; act.append(el('span', '', _('{0} de {1}', k + 1, all.length)), quit, prev, next)
+  head(title, text, act); if (risk) $('abre').firstChild.append(para(risk, 'warn')); $('abre').classList.add('guia')
+  if (focus || held) ([quit, prev].find(b => held && b.textContent === at.textContent && !b.disabled) || next).focus({ preventScroll: true })
+  const parts = [...document.querySelectorAll('#cena [data-id],.base')], lit = parts.filter(x => on?.includes(x.dataset.id || x.dataset.key)); parts.forEach(x => x.classList.toggle('fraco', lit.length > 0 && !lit.includes(x)))
+  if (last && !done) { keep('tour:' + M.pasta, done = '1'); $('gaveta').prepend(again()) } // visto até o fim, o botão sai da tela inicial e fica em Bastidores
+  return lit
+}
+function visit(k) { // vai para um passo do tour; -1 sai e devolve o foco ao botão que o abre
+  guide = k; if (k < 0) { $('voz').textContent = ''; draw(); scrollTo(0, 0); return ($('abre').querySelector('.act button') || $('bast').firstChild).focus({ preventScroll: true }) }
+  const lit = tell(true).map(x => x.getBoundingClientRect()), top = Math.min(...lit.map(r => r.top)), end = Math.max(...lit.map(r => r.bottom)), box = $('abre'), roof = box.offsetHeight + 16
+  $('voz').textContent = `${box.querySelector('span').textContent}. ${box.firstChild.innerText}`
+  scrollBy({ top: !lit.length ? -scrollY : top < roof ? top - roof : Math.max(0, Math.min(end + 16 - innerHeight, top - roof)), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' })
+}
+const again = () => { const b = btn('', () => { setMode('mapa'); visit(0); drawer(false) }); b.innerHTML = `<b>${_('Conhecer em 1 minuto')}</b>${_('O que o app é, parte por parte')}`; return b }
+
+// ---------- andar pelo mapa ----------
+let point = [innerWidth / 2, innerHeight / 2]
+addEventListener('pointerdown', e => point = [e.clientX, e.clientY], true)
+function zoom(inward) { // aproxima de onde a pessoa clicou, ou afasta
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return
+  const p = $('palco'), r = p.getBoundingClientRect(); p.style.transformOrigin = `${point[0] - r.left}px ${point[1] - r.top}px`
+  p.animate([{ transform: `scale(${inward ? .93 : 1.05})`, opacity: .2 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = trail
+}
+const depth = () => sel ? node.get(sel).itens ? 1 : via ? 3 : 2 : 0
+function pick(id) {
+  const from = mode === 'mapa' ? depth() : 0, was = mode === 'mapa' && node.get(sel), n = node.get(id)
+  via = !n || n.itens || n.tipo === 'tela' ? null : was?.tipo === 'tela' ? was : via && onScreens(n).includes(via) ? via : null // a tela de onde se entrou na peça continua no caminho de volta
+  mode = 'mapa'; guide = -1; sel = id && node.has(id) ? id : null; peek = null; wide.clear(); drawer(false); document.body.classList.remove('abrindo'); draw(); scrollTo(0, 0); zoom(depth() >= from)
+}
+function setMode(m) { mode = m; guide = -1; sel = null; peek = null; via = null; wide.clear(); document.body.classList.remove('abrindo'); draw(); scrollTo(0, 0) }
+function up() { if (mode !== 'mapa') return setMode('mapa'); const n = sel && node.get(sel); if (n) pick(n.itens ? null : (via || n.block).id) }
+let pinch = 0, rest = 0
+addEventListener('wheel', e => { // a pinça entra no que está sob o cursor e volta ao abrir os dedos ao contrário
+  if (!e.ctrlKey || !M) return
+  e.preventDefault(); if (e.timeStamp < rest) return
+  pinch = Math.sign(pinch) === -Math.sign(e.deltaY) ? e.deltaY : pinch + e.deltaY; if (Math.abs(pinch) < 30) return
+  const id = e.target.closest?.('[data-id]')?.dataset.id; point = [e.clientX, e.clientY]
+  if (pinch > 0) up(); else if (node.has(id) && id !== sel) pick(id)
+  pinch = 0; rest = e.timeStamp + 600
+}, { passive: false })
+const drawer = v => { $('gaveta').hidden = !v; $('bast').firstChild.setAttribute('aria-expanded', v) }
+addEventListener('click', e => { if (e.target === $('bast').firstChild) drawer($('gaveta').hidden); else if (!$('gaveta').contains(e.target)) drawer(false); if (!e.target.closest('.search')) $('results').hidden = true })
+$('casa').onclick = () => M && pick(null)
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => M && setMode(b.dataset.mode))
+addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName), way = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+  if (e.key === 'Escape') { if (!$('results').hidden) { $('q').value = ''; find() } else if (!$('gaveta').hidden) drawer(false); else if (guide >= 0) visit(-1); else up() }
+  if (e.key === '/' && !typing) { e.preventDefault(); $('q').focus() }
+  if (way && guide >= 0 && !typing && !e.altKey && !e.metaKey && !e.ctrlKey && beats()[guide + way]) visit(guide + way)
+})
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+function find() {
+  const q = plain($('q').value.trim()), r = $('results'); r.hidden = !q || !M; if (r.hidden) return
+  const rank = n => { const x = plain(n.nome); return x.startsWith(q) ? 0 : x.includes(q) ? 1 : plain(n.raw || '').includes(q) ? 2 : plain(n.frase || '').includes(q) ? 3 : 9 }
+  const found = [...node.values()].map(n => [rank(n) + (n.itens ? -.5 : ['app', 'servidor', 'dados'].includes(n.block.faixa) ? 0 : .6), n]).filter(x => x[0] < 8).sort((a, b) => a[0] - b[0]).slice(0, 14)
+  r.replaceChildren(...found.map(([, n]) => { const b = btn('', () => { $('q').value = ''; find(); pick(n.id) }); b.innerHTML = `${t(n.nome)}<small>${t(n.itens ? _(BANDS[n.faixa]) : n.block.nome)}</small>`; return b }))
+  if (!found.length) r.append(para(_('Nada encontrado com esse nome.')))
+}
+$('q').oninput = $('q').onfocus = find
+$('q').onkeydown = e => { if (e.key === 'Enter') $('results').querySelector('button')?.click() }
+addEventListener('resize', () => M && trail()); document.fonts.ready.then(() => M && trail())
+
+async function poll() {
+  try {
+    const r = await fetch('mapa.json', { headers: etag ? { 'If-None-Match': etag } : {}, cache: 'no-store' })
+    if (r.status === 200) { etag = r.headers.get('ETag'); load(await r.json()) }
+    else if (r.status !== 304) throw 0
+  } catch (e) { if (!M) $('wait').textContent = _('O mapa não respondeu. Peça ao Claude para abrir de novo.'); if (e) console.error(e) }
+  setTimeout(poll, document.hidden ? 15000 : 4000)
+}
+
+// ---------- os textos da página em inglês ----------
+const EN = {
+  'Mapa do projeto': 'Project map', '{0}, mapa do projeto': '{0}, project map', 'Lendo o projeto': 'Reading the project', 'O mapa não respondeu. Peça ao Claude para abrir de novo.': 'The map did not respond. Ask Claude to open it again.',
+  'Mapa': 'Map', 'Como funciona': 'How it works', 'O que mudou': 'What changed', 'Alertas': 'Alerts', 'Bastidores': 'Behind the scenes', 'O que ver': 'What to look at', 'Buscar': 'Search', 'Buscar no mapa': 'Search the map', '{0}, ver o app inteiro': '{0}, see the whole app',
+  'As áreas estão com nome de pasta. O Claude pode dar nomes que dizem o que o app faz.': 'The areas still have folder names. Claude can give them names that say what the app does.', 'Copiar pedido': 'Copy request', 'Dê nomes às áreas do mapa deste projeto.': 'Name the areas on this project\'s map.',
+  'Segurança': 'Security', 'Pontos para conferir': 'Things to check', 'Nada aberto no código nem nas migrações': 'Nothing exposed in the code or the migrations',
+  'Onde roda': 'Where it runs', 'O app': 'The app', 'Servidor': 'Server', 'Banco de dados': 'Database', 'Serviços de fora': 'Outside services', 'Nada encontrado com esse nome.': 'Nothing found with that name.',
+  'Faz o que não pode ficar no aparelho': 'Does what can\'t run on the device', 'Guarda o que as pessoas criam': 'Stores what people create', 'Empresas que o app contrata para fazer uma parte': 'Companies the app relies on for part of the work',
+  'tela': 'screen', 'telas': 'screens', 'tabela': 'table', 'tabelas': 'tables', 'pasta de arquivos': 'file folder', 'pastas de arquivos': 'file folders', 'regra no banco': 'database rule', 'regras no banco': 'database rules', 'tarefa agendada': 'scheduled task', 'tarefas agendadas': 'scheduled tasks', 'função': 'function', 'funções': 'functions',
+  'função do servidor': 'server function', 'funções do servidor': 'server functions', 'peça': 'piece', 'peças': 'pieces', 'arquivo': 'file', 'arquivos': 'files', 'item': 'item', 'itens': 'items', 'parte': 'part', 'partes': 'parts', 'outra parte': 'other part', 'outras partes': 'other parts',
+  'Qualquer pessoa com o link vê': 'Anyone with the link can see it', 'Só vê quem tem permissão': 'Only people with permission can see it',
+  'Mostrar mais {0}': 'Show {0} more', '{0} de {1}': '{0} of {1}', 'e mais {0}': 'and {0} more', 'mais {0}': '{0} more', 'Na raiz do projeto': 'In the project root', 'Em várias telas': 'On several screens', 'Outras peças': 'Other pieces', 'Fora das telas': 'Not on any screen', 'Outros': 'Others',
+  'Pedido copiado. Cole na conversa com o Claude.': 'Request copied. Paste it into your chat with Claude.', 'Copie o texto do pedido abaixo do título.': 'Copy the request text below the title.',
+  'a área "{0}"': 'the "{0}" area', 'a parte "{0}", da área "{1}" ({2})': 'the "{0}" part of the "{1}" area ({2})', '{0}, no banco de dados': '{0}, in the database',
+  'Pedir mudança': 'Ask for a change', 'Quero mudar {0}, no projeto {1}. Antes de mexer, diga em linguagem simples o que mais pode ser afetado. O que eu quero: ': 'I want to change {0}, in the {1} project. Before you touch anything, tell me in plain language what else could be affected. What I want: ',
+  'Pedir explicação': 'Explain this', 'Explique em linguagem simples, sem mostrar código, {0}, no projeto {1}: o que faz para quem usa, do que depende e o que acontece se falhar.': 'Explain in plain language, without showing code, {0}, in the {1} project: what it does for the people using the app, what it depends on, and what happens if it fails.',
+  'Avisar problema': 'Report a problem', 'Tem algo errado com {0}, no projeto {1}. Encontre a causa, corrija e confira as partes ligadas a ela. O que está acontecendo: ': 'Something is wrong with {0}, in the {1} project. Find the cause, fix it, and check the parts connected to it. What is happening: ',
+  'Quem pode mexer': 'Who has access', 'Uma migração muda este acesso com um comando que o mapa não consegue ler. Confira no painel do banco.': 'A migration changes this access with a command the map can\'t read. Check it in your database dashboard.', 'As migrações não mostram.': 'The migrations don\'t say.', 'Qualquer pessoa.': 'Anyone.',
+  'As migrações não ligam a proteção desta tabela.': 'The migrations don\'t turn on protection for this table.', ' Sem ela, as regras de acesso não valem.': ' Without it, the access rules have no effect.', 'É o que as migrações do projeto dizem. O banco no ar não foi conferido.': 'This is what the project\'s migrations say. The live database was not checked.', 'Nomes das regras': 'Rule names',
+  'Ver': 'View', 'Criar': 'Create', 'Mudar': 'Change', 'Apagar': 'Delete', 'Qualquer pessoa com o link': 'Anyone with the link', 'Qualquer pessoa, mesmo sem conta': 'Anyone, even without an account', 'Qualquer pessoa, mesmo sem conta, quando a regra permite': 'Anyone, even without an account, when the rule allows it',
+  'Quem entrou na conta': 'Anyone signed in', 'Quem entrou na conta, quando a regra permite': 'Anyone signed in, when the rule allows it', 'Só o servidor': 'Only the server', 'Dispara sozinho': 'Runs by itself', 'ao {0}': 'on {0}', 'criar': 'create', 'mudar': 'change', 'apagar': 'delete', ' ou ': ' or ', ', e ': ', and ',
+  'Quem usa no app': 'Used in the app by', 'Quem usa no servidor': 'Used on the server by', 'Quem usa nos bastidores': 'Used behind the scenes by', 'Não encontrei quem use.': 'I found nothing that uses it.', 'No app': 'In the app', 'No servidor': 'On the server', 'No banco de dados': 'In the database',
+  'Pode ser afetado': 'May be affected', 'Nenhuma outra parte usa direto o que mudou.': 'No other part directly uses what changed.', 'O mapa procura tabelas sem proteção, regras abertas demais e chaves secretas no código. O banco no ar não foi conferido.': 'The map looks for unprotected tables, rules that are too open, and secret keys in the code. The live database was not checked.',
+  'Esta parte não usa': 'Not used by this part', 'Esta área não usa servidor, banco nem serviço de fora.': 'This area doesn\'t use a server, a database or outside services.', 'Não usa banco nem serviço de fora.': 'Doesn\'t use a database or outside services.', 'Esta parte não usa servidor, banco nem serviço de fora.': 'This part doesn\'t use a server, a database or outside services.',
+  'Também faz parte': 'Also in the app', 'Telas que usam': 'Screens that use it', 'Outras telas': 'Other screens', 'peça por dentro': 'piece inside', 'peças por dentro': 'pieces inside', 'Nenhum teste confere esta área.': 'No test checks this area.',
+  'A pessoa chega de': 'People arrive from', 'Daqui vai para': 'From here to', 'Quem usa': 'Used by', 'Aciona': 'Triggers', 'Feita com': 'Made with', 'Usa': 'Uses', 'Campos': 'Fields', 'Funções no código': 'Functions in the code',
+  'teste confere esta parte.': 'test checks this part.', 'testes conferem esta parte.': 'tests check this part.', 'Nenhum teste confere esta parte.': 'No test checks this part.', 'Roda um comando direto no banco.': 'Runs a command directly in the database.',
+  'Foto tirada em {0}.': 'Picture taken on {0}.', 'Foto tirada em {0}, com dados de exemplo.': 'Picture taken on {0}, with sample data.', ' O código desta tela mudou depois dela.': ' This screen\'s code has changed since then.', 'Imagem guardada no projeto. A tela pode ter mudado depois dela.': 'Image stored in the project. The screen may have changed since then.', 'Desenho aproximado, montado com o que o código desta tela declara.': 'Rough drawing, based on what this screen\'s code declares.',
+  'Este projeto ainda não tem caminhos descritos.': 'This project has no paths described yet.', 'Descreva no mapa os principais caminhos de quem usa este projeto.': 'Describe on the map the main paths people take in this project.', 'Anterior': 'Previous', 'Próximo passo': 'Next step', 'Caminho': 'Path',
+  'Agora há pouco': 'Just now', 'Há {0} min': '{0} min ago', 'Há {0} h': '{0} h ago', 'Ontem': 'Yesterday', 'Nenhum teste confere esta mudança.': 'No test checks this change.', 'parte não tem teste que confira.': 'part has no test.', 'partes não têm teste que confira.': 'parts have no test.',
+  'Pedir conferência': 'Ask for a check', 'No projeto {0}, mudaram agora: {1}. Explique em linguagem simples o que mudou para quem usa. Depois rode o app ou os testes e confira se continuam funcionando estas partes: {2}.': 'In the {0} project, these just changed: {1}. Explain in plain language what changed for the people using it. Then run the app or the tests and check that these parts still work: {2}.', 'as próprias partes que mudaram': 'the parts that changed',
+  'Telas': 'Screens', 'O que mais mudou': 'What else changed', 'Novo, em {0}': 'New, in {0}', 'Nos bastidores: {0}.': 'Behind the scenes: {0}.', 'Última hora': 'Last hour', '24 horas': '24 hours', '7 dias': '7 days', 'parte mudou': 'part changed', 'partes mudaram': 'parts changed', 'Nada mudou neste período': 'Nothing changed in this period',
+  'Pedido sem texto': 'Request with no text', 'Tudo por período': 'Everything by period', 'Inclui o que mudou fora dos pedidos': 'Includes what changed outside your requests', 'Outros pedidos': 'Other requests', 'Pedidos': 'Requests', 'Claude está trabalhando nisto': 'Claude is working on this', 'Mudou {0}.': 'Changed {0}.',
+  'Pedir para desfazer': 'Ask to undo', 'No projeto {0}, desfaça só o que foi feito neste pedido: "{1}". Partes que mudaram: {2}. Antes de desfazer, diga em linguagem simples o que volta a ser como era e se algo feito depois depende disso.': 'In the {0} project, undo only what was done in this request: "{1}". Parts that changed: {2}. Before undoing it, tell me in plain language what goes back to how it was and whether anything done later depends on it.',
+  'Antes': 'Before', 'Depois': 'After', 'Saiu do projeto': 'Removed from the project', 'O que o Claude respondeu': 'What Claude answered', 'Confira a segurança': 'Security issues', 'ponto de segurança para conferir': 'security issue to check', 'pontos de segurança para conferir': 'security issues to check',
+  'Pedir correção': 'Ask for a fix', 'No projeto {0}, confira estes pontos de segurança e corrija os que forem reais, sem quebrar o que as pessoas já usam: {1} Antes de mexer, explique cada um em linguagem simples.': 'In the {0} project, check these security issues and fix the real ones without breaking what people already use: {1} Before you touch anything, explain each one in plain language.',
+  'Conhecer em 1 minuto': 'Take a 1-minute tour', 'O que o app é, parte por parte': 'What the app is, part by part', 'Sair': 'Exit', 'Voltar': 'Back', 'Próximo': 'Next', 'Concluir': 'Done',
+  'O caminho principal': 'The main path', 'Dá para {0}.': 'You can {0}.', 'Passa por {0}.': 'It goes through {0}.', 'O que mais faz parte': 'What else is in the app', 'As partes do projeto': 'The parts of the project', 'Também dá para {0}.': 'You can also {0}.', 'Tem {0}.': 'It has {0}.',
+  'O que roda por trás': 'What runs in the background', 'O servidor faz o que não pode ficar no aparelho: {0}.': 'The server does what can\'t run on the device: {0}.', 'O banco de dados guarda o que as pessoas criam: {0}.': 'The database stores what people create: {0}.',
+  'De quem o app depende': 'Who the app depends on', 'E mais {0}.': 'Plus {0}.', 'serviço': 'service', 'serviços': 'services', 'O que mudou por último': 'Latest changes'
+}
+speak(keep('idioma')); poll()
+</script>
+</body>
+</html>

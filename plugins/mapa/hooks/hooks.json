@@ -1,0 +1,8 @@
+{
+  "description": "Guarda, fora do projeto, o que cada pedido mudou, para o mapa mostrar.",
+  "hooks": {
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/mapa.py\" _ouvir .", "timeout": 10 }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/mapa.py\" _ouvir .", "timeout": 10 }] }],
+    "StopFailure": [{ "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/mapa.py\" _ouvir .", "timeout": 10 }] }]
+  }
+}

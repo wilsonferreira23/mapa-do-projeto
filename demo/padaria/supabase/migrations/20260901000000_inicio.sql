@@ -1,0 +1,15 @@
+create table public.perfis (id uuid primary key, nome text, email text);
+create table public.enderecos (id uuid primary key, dono uuid references public.perfis(id), rua text, numero text, cep text);
+create table public.produtos (id uuid primary key, nome text, descricao text, preco_centavos int, foto_url text, disponivel boolean);
+create table public.pedidos (id uuid primary key, dono uuid references public.perfis(id), situacao text, total_centavos int, criado_em timestamptz);
+create table public.itens_do_pedido (id uuid primary key, pedido uuid references public.pedidos(id), produto uuid references public.produtos(id), quantidade int);
+alter table public.perfis enable row level security; alter table public.enderecos enable row level security; alter table public.produtos enable row level security;
+alter table public.pedidos enable row level security; alter table public.itens_do_pedido enable row level security;
+create policy "ver o seu" on public.perfis for select to authenticated using (id = auth.uid());
+create policy "cuidar dos seus" on public.enderecos for all to authenticated using (dono = auth.uid());
+create policy "todos veem" on public.produtos for select using (disponivel = true);
+create policy "ver os seus" on public.pedidos for select to authenticated using (dono = auth.uid());
+create policy "ver os seus" on public.itens_do_pedido for select to authenticated using (exists (select 1 from public.pedidos p where p.id = pedido and p.dono = auth.uid()));
+create function public.encerrar_fornada() returns void language sql as $$ update public.produtos set disponivel = false $$;
+select cron.schedule('encerrar-fornada', '0 23 * * *', $$select public.encerrar_fornada()$$);
+insert into storage.buckets (id, name, public) values ('fotos-dos-produtos', 'fotos-dos-produtos', true);
